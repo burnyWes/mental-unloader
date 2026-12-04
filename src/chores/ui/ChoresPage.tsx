@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { PlusIcon } from '../../shared/ui/PlusIcon'
+import { useFocusAfterRemoval } from '../../shared/ui/useFocusAfterRemoval'
 import { useFocusOnArrival } from '../../shared/ui/useFocusOnArrival'
 import { useHeadingFocus } from '../../shared/ui/useHeadingFocus'
 import {
@@ -10,7 +11,7 @@ import {
 import type { Chore, ChoreId } from '../domain/chore'
 import type { Person } from '../domain/rotation'
 import { ChoreButton } from './ChoreButton'
-import type { ChoresPageFocus } from './choresAreaPage'
+import { awaitedChore, type ChoresPageFocus } from './choresAreaPage'
 import { PersonFilterButtons } from './PersonFilterButtons'
 
 type ChoresPageProps = {
@@ -35,10 +36,24 @@ export function ChoresPage({
   onOpenChore,
 }: ChoresPageProps) {
   const heading = useHeadingFocus()
+  const { keepRow } = useFocusAfterRemoval(
+    chores.map((chore) => chore.id),
+    heading,
+    focus.kind === 'followingChore' ? focus.removedAt : null,
+  )
   const { keepArrival } = useFocusOnArrival<ChoreId>(
-    focus.kind === 'arrivingChore' ? focus.id : null,
+    awaitedChore(focus),
     heading,
   )
+
+  function keepChoreButton(id: ChoreId) {
+    const keepForRemoval = keepRow(id)
+    const keepForArrival = keepArrival(id)
+    return (button: HTMLButtonElement | null) => {
+      keepForRemoval(button)
+      keepForArrival(button)
+    }
+  }
 
   return (
     <>
@@ -72,7 +87,7 @@ export function ChoresPage({
                   <ChoreButton
                     chore={chore}
                     onOpen={onOpenChore}
-                    ref={keepArrival(chore.id)}
+                    ref={keepChoreButton(chore.id)}
                   />
                 </li>
               ))}

@@ -30,6 +30,22 @@ export function createInMemoryChoreClient(
       publish()
       return id
     },
+    changeChore(id, content) {
+      chores = chores.map((chore) =>
+        chore.id === id ? { ...chore, ...content } : chore,
+      )
+      publish()
+    },
+    removeChore(id) {
+      chores = chores.filter((chore) => chore.id !== id)
+      publish()
+    },
+    moveChore(id, set) {
+      chores = chores.map((chore) =>
+        chore.id === id ? { ...chore, set } : chore,
+      )
+      publish()
+    },
     arrivesFromElsewhere(arriving) {
       chores = [...arriving]
       publish()

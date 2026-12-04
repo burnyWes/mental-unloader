@@ -1,8 +1,10 @@
 import {
   collection,
+  deleteDoc,
   doc,
   onSnapshot,
   setDoc,
+  updateDoc,
   type DocumentData,
   type Firestore,
 } from 'firebase/firestore'
@@ -39,6 +41,10 @@ export function createFirestoreChoreClient(
 ): ChoreClient {
   const chores = collection(firestore, CHORES)
 
+  function choreDocument(id: ChoreId) {
+    return doc(firestore, CHORES, id)
+  }
+
   function writeInBackground(write: Promise<void>) {
     write.catch(() => onFailure(WRITE_FAILED))
   }
@@ -66,6 +72,23 @@ export function createFirestoreChoreClient(
       const reference = doc(chores)
       writeInBackground(setDoc(reference, newStoredChore(chore)))
       return reference.id
+    },
+
+    changeChore(id, content) {
+      writeInBackground(
+        updateDoc(choreDocument(id), {
+          name: content.name,
+          description: content.description,
+        }),
+      )
+    },
+
+    removeChore(id) {
+      writeInBackground(deleteDoc(choreDocument(id)))
+    },
+
+    moveChore(id, set) {
+      writeInBackground(updateDoc(choreDocument(id), { set }))
     },
   }
 }

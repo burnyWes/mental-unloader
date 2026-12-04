@@ -13,13 +13,13 @@ export function ChoreButton({ chore, onOpen, ref }: ChoreButtonProps) {
   return (
     <button
       type="button"
-      className="listButton"
+      className="choreButton"
       ref={ref}
       onClick={() => onOpen(chore)}
     >
-      <span className="listButtonFrame">
-        <span className="listButtonFace">
-          <span className="listButtonTitle">
+      <span className="choreButtonFrame">
+        <span className="choreButtonFace">
+          <span className="choreButtonTitle">
             {chore.name}
             {hasDescription(chore) && (
               <>

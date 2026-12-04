@@ -354,6 +354,51 @@ fieldset.field legend {
   overflow-wrap: anywhere;
 }
 
+.choreButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.choreButton:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.choreButtonFrame {
+  display: flex;
+  box-sizing: border-box;
+  min-height: 4rem;
+  padding: 4px;
+  background-color: var(--accentLine);
+  border-radius: 2rem 0 0 2rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 4rem) 100%, 0 100%);
+}
+
+.choreButtonFace {
+  --slantInset: calc(4px * 1.414);
+  --slantRun: calc(4rem - 8px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0.5rem 4.5rem 0.5rem 1.5rem;
+  background-color: var(--surface);
+  color: var(--ink);
+  border-radius: calc(2rem - 4px) 0 0 calc(2rem - 4px);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--slantInset)) 0,
+    calc(100% - var(--slantInset) - var(--slantRun)) 100%,
+    0 100%
+  );
+  overflow-wrap: anywhere;
+}
+
 .listButtonCount,
 .taskRowDetail,
 .taskRowOrigin {
@@ -368,6 +413,7 @@ fieldset.field legend {
 
 .folderButtonCount .buttonIcon,
 .listButtonTitle .buttonIcon,
+.choreButtonTitle .buttonIcon,
 .listButtonCount .buttonIcon,
 .taskRowTitle .buttonIcon,
 .taskRowDetail .buttonIcon {
@@ -438,7 +484,8 @@ fieldset.field legend {
 }
 
 .taskRowTitle .buttonIcon,
-.listButtonTitle .buttonIcon {
+.listButtonTitle .buttonIcon,
+.choreButtonTitle .buttonIcon {
   margin-left: 0.3em;
 }
 
@@ -487,6 +534,7 @@ fieldset.field legend {
 }
 
 .listButtonTitle,
+.choreButtonTitle,
 .taskRowTitle {
   max-width: 100%;
   overflow: hidden;

@@ -13,7 +13,10 @@ import {
   createInMemoryOrganizerClient,
   type InMemoryOrganizerClient,
 } from '../api/inMemoryOrganizerClient'
-import { calendarDayOf, type CalendarDay } from '../domain/calendarDay'
+import {
+  calendarDayOf,
+  type CalendarDay,
+} from '../../shared/domain/calendarDay'
 import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
 import { urgentTasksOf } from '../domain/organizer'

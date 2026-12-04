@@ -46,7 +46,7 @@ function documentOf(collectionName: string, uid: string | null) {
 
 const probe = { name: 'Probe' }
 
-describe.each(['folders', 'lists', 'tasks'])(
+describe.each(['folders', 'lists', 'tasks', 'chores'])(
   'firestore security rules for %s',
   (collectionName) => {
     it('lets the household write, read and delete', async () => {

@@ -1,4 +1,10 @@
 import { useState } from 'react'
+import type { ChoreClient } from './chores/api/choreClient'
+import type { ChorePersonChoiceClient } from './chores/api/chorePersonChoiceClient'
+import { CHORES_AREA_NAME } from './chores/domain/announcements'
+import { ChoresArea } from './chores/ui/ChoresArea'
+import { HouseIcon } from './chores/ui/HouseIcon'
+import { useChores } from './chores/ui/useChores'
 import type { Appearance } from './shared/appearance/useAppearance'
 import { ChecklistIcon } from './shared/ui/ChecklistIcon'
 import { ConfirmationPage } from './shared/ui/ConfirmationPage'
@@ -14,9 +20,9 @@ import { FolderIcon } from './tasks/ui/FolderIcon'
 import { FoldersArea } from './tasks/ui/FoldersArea'
 import { UrgentArea } from './tasks/ui/UrgentArea'
 import { useOrganizer } from './tasks/ui/useOrganizer'
-import { useToday } from './tasks/ui/useToday'
+import { useToday } from './shared/ui/useToday'
 
-type AreaId = 'urgent' | 'folders' | 'settings'
+type AreaId = 'urgent' | 'folders' | 'chores' | 'settings'
 
 function areasWithUrgentCount(
   urgentTaskCount: number,
@@ -32,6 +38,7 @@ function areasWithUrgentCount(
       },
     },
     { id: 'folders', label: 'Ordner', icon: <FolderIcon /> },
+    { id: 'chores', label: CHORES_AREA_NAME, icon: <HouseIcon /> },
     { id: 'settings', label: 'Einstellungen', icon: <SettingsIcon /> },
   ]
 }
@@ -40,6 +47,8 @@ type SignedInAppProps = {
   createOrganizerClient: (
     onFailure: (message: string) => void,
   ) => OrganizerClient
+  createChoreClient: (onFailure: (message: string) => void) => ChoreClient
+  chorePersonChoiceClient: ChorePersonChoiceClient
   appearance: Appearance
   announce: (text: string) => void
   now: () => Date
@@ -48,6 +57,8 @@ type SignedInAppProps = {
 
 export function SignedInApp({
   createOrganizerClient,
+  createChoreClient,
+  chorePersonChoiceClient,
   appearance,
   announce,
   now,
@@ -59,6 +70,8 @@ export function SignedInApp({
   const [confirmingSignOut, setConfirmingSignOut] = useState(false)
   const [organizerClient] = useState(() => createOrganizerClient(announce))
   const organizer = useOrganizer(organizerClient)
+  const [choreClient] = useState(() => createChoreClient(announce))
+  const chores = useChores(choreClient)
   const today = useToday(now)
   const urgentTasks = urgentTasksOf(organizer, today)
 
@@ -133,6 +146,18 @@ export function SignedInApp({
           <FoldersArea
             key={areaKey}
             organizer={organizer}
+            navigation={navigation}
+            announce={announce}
+            today={today}
+            now={now}
+          />
+        )
+      case 'chores':
+        return (
+          <ChoresArea
+            key={areaKey}
+            chores={chores}
+            personChoiceClient={chorePersonChoiceClient}
             navigation={navigation}
             announce={announce}
             today={today}

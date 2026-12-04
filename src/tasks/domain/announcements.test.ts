@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  descriptionFailureMessage,
   folderCreatedAnnouncement,
   folderDeletedAnnouncement,
   folderDeletedElsewhereAnnouncement,
@@ -20,7 +19,6 @@ import {
   completedOnLabel,
   completionCountLabel,
   deadlineLabel,
-  nameFailureMessage,
   openTaskSummaryLabel,
   overdueLabel,
   recurringCompletedLabel,
@@ -251,16 +249,6 @@ describe('folder announcements', () => {
       'Er verschwindet mitsamt seinen Listen und Aufgaben auf allen Geräten.',
     )
   })
-
-  it('asks for a name when none was written', () => {
-    expect(nameFailureMessage('empty')).toBe('Bitte einen Namen eingeben.')
-  })
-
-  it('names the maximum length of a name that is too long', () => {
-    expect(nameFailureMessage('tooLong')).toBe(
-      'Der Name darf höchstens 100 Zeichen lang sein.',
-    )
-  })
 })
 
 describe('folderSummaryLabel', () => {
@@ -374,12 +362,6 @@ describe('task announcements', () => {
   it('announces a task deleted on another device', () => {
     expect(taskDeletedElsewhereAnnouncement('Müll rausbringen')).toBe(
       'Aufgabe Müll rausbringen wurde gelöscht.',
-    )
-  })
-
-  it('names the maximum length of a description that is too long', () => {
-    expect(descriptionFailureMessage()).toBe(
-      'Die Beschreibung darf höchstens 2000 Zeichen lang sein.',
     )
   })
 })

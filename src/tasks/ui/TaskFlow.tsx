@@ -16,13 +16,13 @@ import {
   taskReopenedAnnouncement,
   taskSavedAnnouncement,
 } from '../domain/announcements'
-import type { CalendarDay } from '../domain/calendarDay'
+import type { CalendarDay } from '../../shared/domain/calendarDay'
+import { createDescription } from '../../shared/domain/description'
 import type { List } from '../domain/list'
-import { createName } from '../domain/name'
+import { createName } from '../../shared/domain/name'
 import { completesList } from '../domain/organizer'
 import { DEFAULT_REPEAT_RHYTHM } from '../domain/repetition'
 import {
-  createDescription,
   DEFAULT_URGENCY_LEAD,
   dueAfterChange,
   endsRepetition,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useHeadingFocus } from '../../shared/ui/useHeadingFocus'
-import type { CalendarDay } from '../domain/calendarDay'
+import type { CalendarDay } from '../../shared/domain/calendarDay'
 import type { UrgentTask } from '../domain/organizer'
 import type { Task, TaskId } from '../domain/task'
 import { TaskRow } from './TaskRow'

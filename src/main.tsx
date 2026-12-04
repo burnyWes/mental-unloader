@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App.tsx'
+import { createFirestoreChoreClient } from './chores/api/firestoreChoreClient.ts'
+import { createLocalStorageChorePersonChoiceClient } from './chores/api/localStorageChorePersonChoiceClient.ts'
 import { createLocalStorageAppearanceClient } from './shared/appearance/localStorageAppearanceClient.ts'
 import { createServiceWorkerAppUpdateClient } from './shared/appUpdate/serviceWorkerAppUpdateClient.ts'
 import { auth, firestore, storageWarning } from './shared/auth/firebase.ts'
@@ -14,6 +16,8 @@ const appearanceClient = createLocalStorageAppearanceClient()
 const appUpdateClient = createServiceWorkerAppUpdateClient()
 
 const authClient = createFirebaseAuthClient(auth)
+
+const chorePersonChoiceClient = createLocalStorageChorePersonChoiceClient()
 
 const soundsPath = `${import.meta.env.BASE_URL}sounds`
 
@@ -35,6 +39,10 @@ createRoot(document.getElementById('root')!).render(
       createOrganizerClient={(onFailure) =>
         createFirestoreOrganizerClient(firestore, onFailure)
       }
+      createChoreClient={(onFailure) =>
+        createFirestoreChoreClient(firestore, onFailure)
+      }
+      chorePersonChoiceClient={chorePersonChoiceClient}
       storageWarning={storageWarning}
       now={() => new Date()}
       soundEffects={soundEffects}

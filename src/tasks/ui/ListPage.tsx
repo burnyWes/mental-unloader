@@ -3,7 +3,7 @@ import { BackIcon } from '../../shared/ui/BackIcon'
 import { PencilIcon } from '../../shared/ui/PencilIcon'
 import { PlusIcon } from '../../shared/ui/PlusIcon'
 import { useHeadingFocus } from '../../shared/ui/useHeadingFocus'
-import type { CalendarDay } from '../domain/calendarDay'
+import type { CalendarDay } from '../../shared/domain/calendarDay'
 import type { List } from '../domain/list'
 import type { Task, TaskId } from '../domain/task'
 import {

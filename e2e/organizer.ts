@@ -4,7 +4,7 @@ import {
   calendarDayOf,
   stepYear,
   type CalendarDay,
-} from '../src/tasks/domain/calendarDay.ts'
+} from '../src/shared/domain/calendarDay.ts'
 import { pressButton, signIn, typeInto } from './keyboard.ts'
 
 export function heading(page: Page, name: string) {
@@ -27,6 +27,15 @@ export async function openFolders(page: Page) {
 export async function openUrgent(page: Page, buttonName = 'Dringend') {
   await pressButton(page, buttonName)
   await expect(heading(page, 'Dringend')).toBeFocused()
+}
+
+export async function openChores(page: Page) {
+  await pressButton(page, 'Alltag')
+  await expect(heading(page, 'Alltag')).toBeFocused()
+}
+
+export function personFilter(page: Page, name: string) {
+  return page.getByRole('button', { name: new RegExp(`^${name} \\(`) })
 }
 
 export async function signInAndOpenFolders(page: Page) {

@@ -6,13 +6,14 @@ import {
   type FakeViewTransitions,
 } from '../../testSupport/fakeViewTransitions'
 import {
-  descriptionFailureMessage,
   folderDeletedAnnouncement,
   listDeletedAnnouncement,
 } from '../domain/announcements'
 import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
-import { MAXIMUM_DESCRIPTION_LENGTH, type Task } from '../domain/task'
+import { MAXIMUM_DESCRIPTION_LENGTH } from '../../shared/domain/description'
+import { descriptionFailureMessage } from '../../shared/domain/fieldFailures'
+import type { Task } from '../domain/task'
 import {
   announced,
   button,

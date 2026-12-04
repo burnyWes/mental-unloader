@@ -18,7 +18,7 @@ import {
   dayOfMonthOf,
   isCalendarDay,
   type CalendarDay,
-} from '../domain/calendarDay'
+} from '../../shared/domain/calendarDay'
 import type { Folder, FolderId } from '../domain/folder'
 import type { List, ListId } from '../domain/list'
 import {

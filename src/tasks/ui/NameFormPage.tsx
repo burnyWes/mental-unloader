@@ -4,8 +4,8 @@ import { BottomBar } from '../../shared/ui/BottomBar'
 import { usePageSlide } from '../../shared/ui/PageSlideProvider'
 import { SaveIcon } from '../../shared/ui/SaveIcon'
 import { TrashIcon } from '../../shared/ui/TrashIcon'
-import { nameFailureMessage } from '../domain/announcements'
-import { InvalidName } from '../domain/name'
+import { nameFailureMessage } from '../../shared/domain/fieldFailures'
+import { InvalidName } from '../../shared/domain/name'
 
 type NameFormPageProps = {
   heading: string

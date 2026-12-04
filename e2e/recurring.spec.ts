@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, spokenDayOf } from '../src/tasks/domain/calendarDay.ts'
+import { addDays, spokenDayOf } from '../src/shared/domain/calendarDay.ts'
 import { prepareEmulators, settleWrites } from './emulatorHousehold.ts'
 import { pressButton } from './keyboard.ts'
 import {

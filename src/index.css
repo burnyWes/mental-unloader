@@ -367,6 +367,7 @@ fieldset.field legend {
 }
 
 .folderButtonCount .buttonIcon,
+.listButtonTitle .buttonIcon,
 .listButtonCount .buttonIcon,
 .taskRowTitle .buttonIcon,
 .taskRowDetail .buttonIcon {
@@ -436,7 +437,8 @@ fieldset.field legend {
   background-color: var(--accent);
 }
 
-.taskRowTitle .buttonIcon {
+.taskRowTitle .buttonIcon,
+.listButtonTitle .buttonIcon {
   margin-left: 0.3em;
 }
 

@@ -16,7 +16,7 @@ import {
   fullDayOf,
   spokenDateOf,
   type CalendarDay,
-} from '../domain/calendarDay'
+} from '../../shared/domain/calendarDay'
 import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
 import {
@@ -30,7 +30,7 @@ import {
 import { isOverdueOn } from '../domain/urgency'
 import { CalendarIcon } from './CalendarIcon'
 import { CoffeeIcon } from './CoffeeIcon'
-import { DescriptionIcon } from './DescriptionIcon'
+import { DescriptionIcon } from '../../shared/ui/DescriptionIcon'
 import { FlameIcon } from './FlameIcon'
 import { RepeatIcon } from './RepeatIcon'
 

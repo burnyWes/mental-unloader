@@ -12,7 +12,7 @@ import {
   stepMonth,
   stepYear,
   type CalendarDay,
-} from '../domain/calendarDay'
+} from '../../shared/domain/calendarDay'
 
 function keepFocusWhereItIs(event: PointerEvent<HTMLButtonElement>) {
   event.preventDefault()

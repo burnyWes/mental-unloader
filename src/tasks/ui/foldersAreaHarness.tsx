@@ -9,7 +9,7 @@ import {
   createInMemoryOrganizerClient,
   type InMemoryOrganizerClient,
 } from '../api/inMemoryOrganizerClient'
-import { calendarDayOf } from '../domain/calendarDay'
+import { calendarDayOf } from '../../shared/domain/calendarDay'
 import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
 import type { Task } from '../domain/task'

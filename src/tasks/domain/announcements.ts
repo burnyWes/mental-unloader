@@ -1,8 +1,11 @@
-import { spokenDateOf, spokenDayOf, type CalendarDay } from './calendarDay'
-import { MAXIMUM_NAME_LENGTH, type InvalidNameReason } from './name'
+import {
+  spokenDateOf,
+  spokenDayOf,
+  type CalendarDay,
+} from '../../shared/domain/calendarDay'
 import type { FolderSummary, OpenTaskSummary } from './organizer'
 import type { RepeatRhythm } from './repetition'
-import { MAXIMUM_DESCRIPTION_LENGTH, type UrgencyLead } from './task'
+import type { UrgencyLead } from './task'
 
 export function folderCreatedAnnouncement(name: string): string {
   return `Ordner ${name} angelegt.`
@@ -223,17 +226,4 @@ export const TASK_DELETION_EXPLANATION = 'Sie verschwindet auf allen Geräten.'
 
 export function taskDeletedAnnouncement(name: string): string {
   return `Aufgabe ${name} gelöscht.`
-}
-
-export function nameFailureMessage(reason: InvalidNameReason): string {
-  switch (reason) {
-    case 'empty':
-      return 'Bitte einen Namen eingeben.'
-    case 'tooLong':
-      return `Der Name darf höchstens ${MAXIMUM_NAME_LENGTH} Zeichen lang sein.`
-  }
-}
-
-export function descriptionFailureMessage(): string {
-  return `Die Beschreibung darf höchstens ${MAXIMUM_DESCRIPTION_LENGTH} Zeichen lang sein.`
 }

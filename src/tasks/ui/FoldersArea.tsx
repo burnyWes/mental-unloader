@@ -19,10 +19,11 @@ import {
   taskCreatedAnnouncement,
   taskDeletedElsewhereAnnouncement,
 } from '../domain/announcements'
-import type { CalendarDay } from '../domain/calendarDay'
+import type { CalendarDay } from '../../shared/domain/calendarDay'
+import { createDescription } from '../../shared/domain/description'
 import type { Folder, FolderId } from '../domain/folder'
 import type { List } from '../domain/list'
-import { createName } from '../domain/name'
+import { createName } from '../../shared/domain/name'
 import {
   folderSummaryOf,
   listCountOfFolder,
@@ -32,12 +33,7 @@ import {
   tasksOfFolder,
   tasksOfList,
 } from '../domain/organizer'
-import {
-  createDescription,
-  dueAfterChange,
-  isRecurring,
-  type Task,
-} from '../domain/task'
+import { dueAfterChange, isRecurring, type Task } from '../domain/task'
 import { FolderPage } from './FolderPage'
 import { FolderSelect } from './FolderSelect'
 import {

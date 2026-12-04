@@ -1,4 +1,4 @@
-import type { CalendarDay } from '../domain/calendarDay'
+import type { CalendarDay } from '../../shared/domain/calendarDay'
 import { folderById, type Folder, type FolderId } from '../domain/folder'
 import { listById, type List, type ListId } from '../domain/list'
 import {

@@ -3,7 +3,7 @@ import {
   addMonthsOnAnchor,
   dayOfMonthOf,
   type CalendarDay,
-} from './calendarDay'
+} from '../../shared/domain/calendarDay'
 
 export const REPEAT_RHYTHMS = [
   'weekly',

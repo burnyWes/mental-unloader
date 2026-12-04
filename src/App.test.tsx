@@ -1,7 +1,9 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { App } from './App'
+import { createInMemoryChoreClient } from './chores/api/inMemoryChoreClient'
+import { createInMemoryChorePersonChoiceClient } from './chores/api/inMemoryChorePersonChoiceClient'
 import { createInMemoryAppearanceClient } from './shared/appearance/inMemoryAppearanceClient'
 import { createInMemoryAppUpdateClient } from './shared/appUpdate/inMemoryAppUpdateClient'
 import type { AuthClient } from './shared/auth/authClient'
@@ -51,6 +53,8 @@ function renderApp(
       appUpdateClient={appUpdateClient}
       authClient={authClient}
       createOrganizerClient={createOrganizerClient}
+      createChoreClient={() => createInMemoryChoreClient()}
+      chorePersonChoiceClient={createInMemoryChorePersonChoiceClient()}
       storageWarning={storageWarning}
       now={now}
       soundEffects={soundEffects}
@@ -117,7 +121,7 @@ async function confirmSignOut() {
   await userEvent.click(screen.getByRole('button', { name: 'Abmelden' }))
 }
 
-const areaButtons = ['Dringend', 'Ordner', 'Einstellungen']
+const areaButtons = ['Dringend', 'Ordner', 'Alltag', 'Einstellungen']
 
 const haushalt = { id: 'stored-list-1', name: 'Haushalt', folderId: 'stored-1' }
 
@@ -268,6 +272,28 @@ describe('App', () => {
     const navigation = screen.getByRole('navigation', { name: 'Bereiche' })
     for (const name of areaButtons)
       expect(navigation).toContainElement(screen.getByRole('button', { name }))
+  })
+
+  it('offers the areas in the order urgent, folders, chores, settings', () => {
+    renderApp()
+
+    const navigation = screen.getByRole('navigation', { name: 'Bereiche' })
+    expect(
+      within(navigation)
+        .getAllByRole('button')
+        .map((each) => each.getAttribute('aria-label')),
+    ).toEqual(areaButtons)
+  })
+
+  it('focuses the heading of the chores once they are chosen', async () => {
+    renderApp()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Alltag' }))
+
+    expect(screen.getByRole('heading', { name: 'Alltag' })).toHaveFocus()
+    expect(
+      screen.getByText('Benny hat keine Alltagsaufgaben.'),
+    ).toBeInTheDocument()
   })
 
   it('marks the area being shown as the current page', async () => {
@@ -606,10 +632,16 @@ describe('App sliding', () => {
 
     await slideBy('Ordner')
     await slideBy('Einstellungen')
+    await slideBy('Alltag')
     await slideBy('Dringend')
 
     expect(screen.getByRole('heading', { name: 'Dringend' })).toHaveFocus()
-    expect(viewTransitions.directions()).toEqual(['forward', 'forward', 'back'])
+    expect(viewTransitions.directions()).toEqual([
+      'forward',
+      'forward',
+      'back',
+      'back',
+    ])
   })
 
   it('does not slide when choosing the area already shown', async () => {

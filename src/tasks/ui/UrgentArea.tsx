@@ -4,7 +4,7 @@ import {
   taskDeletedElsewhereAnnouncement,
   taskNoLongerUrgentAnnouncement,
 } from '../domain/announcements'
-import type { CalendarDay } from '../domain/calendarDay'
+import type { CalendarDay } from '../../shared/domain/calendarDay'
 import type { UrgentTask } from '../domain/organizer'
 import type { Task } from '../domain/task'
 import type { TaskFlowEntry } from './foldersAreaPage'

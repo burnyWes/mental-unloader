@@ -1,7 +1,7 @@
 import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
 import type { Organizer } from '../domain/organizer'
-import type { CalendarDay } from '../domain/calendarDay'
+import type { CalendarDay } from '../../shared/domain/calendarDay'
 import type { Due, Task } from '../domain/task'
 import type { OrganizerClient } from './organizerClient'
 

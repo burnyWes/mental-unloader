@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import type { ChoreClient } from './chores/api/choreClient'
+import type { ChorePersonChoiceClient } from './chores/api/chorePersonChoiceClient'
 import { SignedInApp } from './SignedInApp'
 import type { AppearanceClient } from './shared/appearance/appearanceClient'
 import { useAppearance } from './shared/appearance/useAppearance'
@@ -22,6 +24,8 @@ type AppProps = {
   createOrganizerClient: (
     onFailure: (message: string) => void,
   ) => OrganizerClient
+  createChoreClient: (onFailure: (message: string) => void) => ChoreClient
+  chorePersonChoiceClient: ChorePersonChoiceClient
   storageWarning?: string
   now: () => Date
   soundEffects: SoundEffects
@@ -32,6 +36,8 @@ export function App({
   appUpdateClient,
   authClient,
   createOrganizerClient,
+  createChoreClient,
+  chorePersonChoiceClient,
   storageWarning = '',
   now,
   soundEffects,
@@ -70,6 +76,8 @@ export function App({
         >
           <SignedInApp
             createOrganizerClient={createOrganizerClient}
+            createChoreClient={createChoreClient}
+            chorePersonChoiceClient={chorePersonChoiceClient}
             appearance={appearance}
             announce={announce}
             now={now}

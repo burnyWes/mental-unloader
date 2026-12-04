@@ -4,7 +4,7 @@ import {
   fullDayOf,
   spokenDayOf,
   stepYear,
-} from '../src/tasks/domain/calendarDay.ts'
+} from '../src/shared/domain/calendarDay.ts'
 import { prepareEmulators, settleWrites } from './emulatorHousehold.ts'
 import { pressButton } from './keyboard.ts'
 import {

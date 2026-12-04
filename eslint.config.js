@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-const contexts = ['tasks']
+const contexts = ['tasks', 'chores']
 
 const forbiddenInDomain = [
   'react',

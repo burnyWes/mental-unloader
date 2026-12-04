@@ -1,4 +1,8 @@
-import { addDays, subtractMonths, type CalendarDay } from './calendarDay'
+import {
+  addDays,
+  subtractMonths,
+  type CalendarDay,
+} from '../../shared/domain/calendarDay'
 import type { Task, UrgencyLead } from './task'
 
 const DAYS_PER_WEEK = 7

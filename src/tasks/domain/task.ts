@@ -1,4 +1,4 @@
-import { addDays, type CalendarDay } from './calendarDay'
+import { addDays, type CalendarDay } from '../../shared/domain/calendarDay'
 import type { ListId } from './list'
 import {
   isAnchoredOn,
@@ -62,27 +62,6 @@ export type Task = TaskContent & {
   listId: ListId
   createdAt: number
   completions: readonly number[]
-}
-
-export const MAXIMUM_DESCRIPTION_LENGTH = 2000
-
-export type InvalidDescriptionReason = 'tooLong'
-
-export class InvalidDescription extends Error {
-  reason: InvalidDescriptionReason
-
-  constructor(reason: InvalidDescriptionReason) {
-    super(reason)
-    this.name = 'InvalidDescription'
-    this.reason = reason
-  }
-}
-
-export function createDescription(written: string): string {
-  const description = written.trim()
-  if (description.length > MAXIMUM_DESCRIPTION_LENGTH)
-    throw new InvalidDescription('tooLong')
-  return description
 }
 
 export function initialDeadlineOf(today: CalendarDay): CalendarDay {

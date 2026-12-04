@@ -105,6 +105,17 @@ export function addDays(day: CalendarDay, count: number): CalendarDay {
   })
 }
 
+function utcMidnightOf(day: CalendarDay): number {
+  const { year, month, day: dayOfMonth } = partsOf(day)
+  return Date.UTC(year, month - 1, dayOfMonth)
+}
+
+export function daysBetween(from: CalendarDay, to: CalendarDay): number {
+  return Math.round(
+    (utcMidnightOf(to) - utcMidnightOf(from)) / MILLISECONDS_PER_DAY,
+  )
+}
+
 export function subtractMonths(day: CalendarDay, count: number): CalendarDay {
   const { year, month, day: dayOfMonth } = partsOf(day)
   const target = new Date(Date.UTC(year, month - 1 - count, 1))

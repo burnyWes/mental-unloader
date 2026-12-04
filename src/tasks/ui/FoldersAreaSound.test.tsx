@@ -12,7 +12,8 @@ import {
 } from '../../testSupport/fakeViewTransitions'
 import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
-import { MAXIMUM_DESCRIPTION_LENGTH, type Task } from '../domain/task'
+import { MAXIMUM_DESCRIPTION_LENGTH } from '../../shared/domain/description'
+import type { Task } from '../domain/task'
 import {
   button,
   buttonNamedFirst,

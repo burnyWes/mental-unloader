@@ -13,7 +13,7 @@ import {
   shortDateOf,
   shortDayOf,
   type CalendarDay,
-} from '../domain/calendarDay'
+} from '../../shared/domain/calendarDay'
 import type { Repetition } from '../domain/repetition'
 import {
   hasDescription,
@@ -24,7 +24,7 @@ import {
 } from '../domain/task'
 import { isOverdueOn, isUrgentOn } from '../domain/urgency'
 import { CalendarIcon } from './CalendarIcon'
-import { DescriptionIcon } from './DescriptionIcon'
+import { DescriptionIcon } from '../../shared/ui/DescriptionIcon'
 import { FlameIcon } from './FlameIcon'
 import type { StatusFilter } from './foldersAreaPage'
 import { RepeatIcon } from './RepeatIcon'

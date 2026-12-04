@@ -5,6 +5,7 @@ import {
   calendarDayFrom,
   calendarDayOf,
   dayOfMonthOf,
+  daysBetween,
   daysInMonth,
   fullDayOf,
   isCalendarDay,
@@ -118,6 +119,21 @@ describe('addDays', () => {
     ['2026-10-24', 7, '2026-10-31'],
   ] as const)('adds to %s %i days giving %s', (day, count, added) => {
     expect(addDays(day, count)).toBe(added)
+  })
+})
+
+describe('daysBetween', () => {
+  it.each([
+    ['2026-11-30', '2026-11-30', 0],
+    ['2026-11-30', '2026-12-07', 7],
+    ['2026-10-28', '2026-11-03', 6],
+    ['2026-12-28', '2027-01-04', 7],
+    ['2026-03-28', '2026-03-30', 2],
+    ['2026-10-24', '2026-10-26', 2],
+    ['2026-11-30', '2026-11-29', -1],
+    ['2027-01-04', '2026-12-28', -7],
+  ] as const)('counts from %s to %s %i days', (from, to, count) => {
+    expect(daysBetween(from, to)).toBe(count)
   })
 })
 

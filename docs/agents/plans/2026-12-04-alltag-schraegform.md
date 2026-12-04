@@ -5,7 +5,7 @@ branch: main
 story: MUL-018
 topic: "Eigene Schrägform für Alltagsaufgaben"
 tags: [plan, chores-ui, css]
-status: ready
+status: done
 ---
 
 # PLAN: MUL-018 — Eigene Schrägform für Alltagsaufgaben
@@ -190,14 +190,14 @@ Die Alltagsaufgaben bekommen ihre eigene Schrägform, die Listen bleiben, wie si
 
 **Manuelle Verifikation**:
 
-- [ ] Im Bereich Alltag zeigen die Aufgabenknöpfe links die Rundung und rechts eine
+- [x] Im Bereich Alltag zeigen die Aufgabenknöpfe links die Rundung und rechts eine
   einzige Schräge `/`, oben bis ganz rechts, ohne Knick. Hell- und Dunkelmodus prüfen.
-- [ ] Der Rahmen ist entlang der Schräge gleichmäßig dick und hat keine Lücke und keine
+- [x] Der Rahmen ist entlang der Schräge gleichmäßig dick und hat keine Lücke und keine
   Treppe.
-- [ ] Ein langer, zweizeiliger Name und ein Name mit Beschreibungs-Icon werden nicht von
+- [x] Ein langer, zweizeiliger Name und ein Name mit Beschreibungs-Icon werden nicht von
   der Schräge abgeschnitten.
-- [ ] Die Listenknöpfe in den Ordnern haben weiter ihre Pfeilspitze.
-- [ ] Der Fokusrahmen erscheint bei Tastaturfokus auf einem Alltagsknopf.
+- [x] Die Listenknöpfe in den Ordnern haben weiter ihre Pfeilspitze.
+- [x] Der Fokusrahmen erscheint bei Tastaturfokus auf einem Alltagsknopf.
 
 ## Notizen zur Umsetzung
 

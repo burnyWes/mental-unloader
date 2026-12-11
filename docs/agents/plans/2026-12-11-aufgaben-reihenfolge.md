@@ -278,7 +278,7 @@ gespeichert und in der Liste angezeigt.
 
 **Aufgaben**:
 
-- [ ] `taskOrder.test.ts` zuerst schreiben, dann `taskOrder.ts`:
+- [x] `taskOrder.test.ts` zuerst schreiben, dann `taskOrder.ts`:
   - `openTasksInCustomOrder` mit `null` entspricht `openTasksInOrder`.
   - Die eigene Reihenfolge gewinnt gegen die Fälligkeit (eine ☕-Aufgabe vor einer
     🔥-Aufgabe bleibt vorn).
@@ -290,18 +290,18 @@ gespeichert und in der Liste angezeigt.
   - Eine erledigte wiederkehrende Aufgabe bleibt an ihrem eigenen Platz.
   - `moveTaskInOrder` nach oben und unten, `null` an beiden Rändern und bei unbekannter
     Id.
-- [ ] `announcements.ts` + Tests: `taskPositionLabel`, `sortListHeading`.
-- [ ] `taskOrderClient.ts`, `inMemoryTaskOrderClient.ts`.
-- [ ] `localStorageTaskOrderClient.ts` + `localStorageTaskOrderClient.test.ts` nach dem
+- [x] `announcements.ts` + Tests: `taskPositionLabel`, `sortListHeading`.
+- [x] `taskOrderClient.ts`, `inMemoryTaskOrderClient.ts`.
+- [x] `localStorageTaskOrderClient.ts` + `localStorageTaskOrderClient.test.ts` nach dem
   Muster von `localStorageChorePersonChoiceClient.test.ts`:
   - liest gespeicherte Reihenfolgen
   - liest `null`, kaputtes JSON, Nicht-Objekte und Einträge, die kein String-Array
     sind, als leer bzw. ohne diesen Eintrag
   - `writeOrder` ergänzt bzw. überschreibt nur die eine Liste
   - bleibt ohne Speicher und bei blockiertem Speicher benutzbar
-- [ ] `SpinButton.tsx`: Prop `label`. `SpinButton.test.tsx` um einen Fall mit
+- [x] `SpinButton.tsx`: Prop `label`. `SpinButton.test.tsx` um einen Fall mit
   `aria-label` ergänzen.
-- [ ] `useTaskOrders.ts`:
+- [x] `useTaskOrders.ts`:
   ```ts
   export function useTaskOrders(client: TaskOrderClient) {
     const [orders, setOrders] = useState(() => client.readOrders())
@@ -311,15 +311,15 @@ gespeichert und in der Liste angezeigt.
     return { customOrderOf, saveOrder, removeOrders }
   }
   ```
-- [ ] `foldersAreaPage.ts`: `tasksShownIn` bekommt `customOrder: CustomTaskOrder | null`
+- [x] `foldersAreaPage.ts`: `tasksShownIn` bekommt `customOrder: CustomTaskOrder | null`
   (wirkt nur bei `'open'`). Neue Seite `sortList` in `FoldersAreaPage`,
   `ShownFoldersAreaPage` und `resolveFoldersAreaPage`. `foldersAreaPage.test.ts`
   ergänzen: `sortList` wird aufgelöst, eine verschwundene Liste führt zum Ordner mit
   `vanished: 'list'`.
-- [ ] `SortIcon.tsx`.
-- [ ] `ListPage.tsx`: Props `customOrder`, `onSort`. Den ⇅-Knopf nur zeigen, wenn
+- [x] `SortIcon.tsx`.
+- [x] `ListPage.tsx`: Props `customOrder`, `onSort`. Den ⇅-Knopf nur zeigen, wenn
   `filter === 'open'` und mindestens 2 offene Aufgaben angezeigt werden.
-- [ ] `TaskSortPage.tsx`: Props `list`, `tasks` (bereits in angezeigter Reihenfolge),
+- [x] `TaskSortPage.tsx`: Props `list`, `tasks` (bereits in angezeigter Reihenfolge),
   `onMove(id, step)`, `onDone`, `onBack`.
   - Überschrift `sortListHeading(list.name)` mit `useHeadingFocus`.
   - Je Zeile ▲, `SpinButton` und ▼. `onStep(1)` (ArrowUp) bedeutet `'up'`.
@@ -327,7 +327,7 @@ gespeichert und in der Liste angezeigt.
     bzw. `refuse`.
   - Die zuletzt bewegte Id wird nach dem Rendern fokussiert.
   - In der `BottomBar` steht `[✓ Fertig]` (`CheckIcon`).
-- [ ] `FoldersArea.tsx`:
+- [x] `FoldersArea.tsx`:
   - Prop `taskOrderClient`, `useTaskOrders`.
   - `ListPage` bekommt `customOrder` und `onSort` → `slideForward` auf `sortList`.
   - `case 'sortList'`: `moveTask` berechnet aus der angezeigten Reihenfolge
@@ -335,10 +335,10 @@ gespeichert und in der Liste angezeigt.
     per `slideBack` zur Liste mit Filter `'open'` und `LIST_HEADING_FOCUS`.
   - `followingTask`/`followingPlace` übergeben `customOrderOf(task.listId)` an
     `tasksShownIn`.
-- [ ] `App.tsx`, `SignedInApp.tsx`, `main.tsx`, `App.test.tsx`,
+- [x] `App.tsx`, `SignedInApp.tsx`, `main.tsx`, `App.test.tsx`,
   `foldersAreaHarness.tsx`: `taskOrderClient` durchreichen.
-- [ ] `index.css`: Sortierzeile.
-- [ ] Neuer Komponententest `src/tasks/ui/FoldersAreaTaskOrder.test.tsx`:
+- [x] `index.css`: Sortierzeile.
+- [x] Neuer Komponententest `src/tasks/ui/FoldersAreaTaskOrder.test.tsx`:
   - ⇅ fehlt bei einer offenen Aufgabe und im Filter „Erledigt“, erscheint ab 2 offenen.
   - Der Sortiermodus zeigt die Überschrift „Liste A sortieren“, die Spinbuttons mit Name
     und „Position n von m“, und hat keine axe-Verstöße (`src/testSupport/accessibility.ts`).
@@ -355,18 +355,20 @@ gespeichert und in der Liste angezeigt.
     die dort folgt.
   - Wird die Liste während des Sortierens auf einem anderen Gerät gelöscht, erscheint der
     Ordner mit der bekannten Ansage.
-- [ ] E2E `e2e/taskOrder.spec.ts`: Liste mit 3 Aufgaben anlegen, Sortiermodus öffnen,
+- [x] E2E `e2e/taskOrder.spec.ts`: Liste mit 3 Aufgaben anlegen, Sortiermodus öffnen,
   per Tastatur (`ArrowUp`) die dritte Aufgabe nach oben schieben, „Fertig“ drücken, neu
   laden: Die Reihenfolge bleibt, und der Fokus bleibt im echten Browser nach jedem
   Schritt auf dem Spinbutton.
 
 **Automatisierte Verifikation**:
 
-- [ ] `npx vitest run src/tasks/domain/taskOrder.test.ts src/tasks/api/localStorageTaskOrderClient.test.ts src/tasks/ui/FoldersAreaTaskOrder.test.tsx src/shared/ui/SpinButton.test.tsx src/tasks/ui/foldersAreaPage.test.ts` läuft grün.
-- [ ] `npm run test && npm run test:rules` läuft grün.
-- [ ] `npm run lint` läuft fehlerfrei, inklusive Architekturgrenzen.
-- [ ] `npm run build` läuft fehlerfrei.
-- [ ] `npm run test:e2e` läuft grün.
+- [x] `npx vitest run src/tasks/domain/taskOrder.test.ts src/tasks/api/localStorageTaskOrderClient.test.ts src/tasks/ui/FoldersAreaTaskOrder.test.tsx src/shared/ui/SpinButton.test.tsx src/tasks/ui/foldersAreaPage.test.ts` läuft grün.
+- [x] `npm run test && npm run test:rules` läuft grün.
+- [x] `npm run lint` läuft fehlerfrei, inklusive Architekturgrenzen.
+- [x] `npm run build` läuft fehlerfrei.
+- [x] `npm run test:e2e` läuft grün: `e2e/taskOrder.spec.ts` grün; die zwei bekannten
+  Ausfälle aus `docs/notes.txt` (lists.spec.ts:65, urgent.spec.ts:22) sind auch ohne
+  diese Änderung rot.
 
 **Manuelle Verifikation**:
 
@@ -388,23 +390,23 @@ Listen und Ordnern wird sie aufgeräumt.
 
 **Aufgaben**:
 
-- [ ] `announcements.ts` + Test: `TASK_ORDER_RESET_ANNOUNCEMENT`.
-- [ ] `FoldersArea.tsx`, `case 'editList'`: Unter `FolderSelect` den Knopf
+- [x] `announcements.ts` + Test: `TASK_ORDER_RESET_ANNOUNCEMENT`.
+- [x] `FoldersArea.tsx`, `case 'editList'`: Unter `FolderSelect` den Knopf
   `[⟲ Reihenfolge zurücksetzen]` (`ReopenIcon` als ⟲) nur zeigen, wenn
   `customOrderOf(list.id) !== null`. Beim Klick:
   - `removeOrders([list.id])` aufrufen
   - `announce(TASK_ORDER_RESET_ANNOUNCEMENT)`, `playSound('confirm')`
   - den Fokus auf die Überschrift „Liste bearbeiten“ setzen
   - den Entwurf (Name, Ordner) unverändert lassen
-- [ ] `NameFormPage.tsx`: neue optionale Prop `headingRef?: Ref<HTMLHeadingElement>`,
+- [x] `NameFormPage.tsx`: neue optionale Prop `headingRef?: Ref<HTMLHeadingElement>`,
   das `h1` bekommt `ref={headingRef}` und `tabIndex={-1}`. `FoldersArea` hält
   `const editListHeading = useRef<HTMLHeadingElement>(null)`, übergibt ihn bei
   `editList` und ruft im Reset-Handler `editListHeading.current?.focus()` auf. Die
   Überschrift bleibt beim Neurendern stehen, deshalb geht der Fokus nicht verloren, wenn
   der Knopf verschwindet. Das Namensfeld wird beim Öffnen weiterhin zuerst fokussiert.
-- [ ] `deleteList` ruft `removeOrders([list.id])` auf, `deleteFolder` ruft
+- [x] `deleteList` ruft `removeOrders([list.id])` auf, `deleteFolder` ruft
   `removeOrders(idsOf(listsOfFolder(...)))` auf.
-- [ ] Komponententests in `FoldersAreaTaskOrder.test.tsx`:
+- [x] Komponententests in `FoldersAreaTaskOrder.test.tsx`:
   - Ohne eigene Reihenfolge fehlt der Knopf.
   - Mit eigener Reihenfolge: Der Klick entfernt sie (`storedOrders()`), sagt
     „Reihenfolge zurückgesetzt.“ an, der Knopf verschwindet, der Fokus liegt auf der
@@ -415,10 +417,10 @@ Listen und Ordnern wird sie aufgeräumt.
 
 **Automatisierte Verifikation**:
 
-- [ ] `npx vitest run src/tasks/ui/FoldersAreaTaskOrder.test.tsx src/tasks/domain/announcements.test.ts` läuft grün.
-- [ ] `npm run test && npm run test:rules` läuft grün.
-- [ ] `npm run lint` läuft fehlerfrei.
-- [ ] `npm run build` läuft fehlerfrei.
+- [x] `npx vitest run src/tasks/ui/FoldersAreaTaskOrder.test.tsx src/tasks/domain/announcements.test.ts` läuft grün.
+- [x] `npm run test && npm run test:rules` läuft grün.
+- [x] `npm run lint` läuft fehlerfrei.
+- [x] `npm run build` läuft fehlerfrei.
 
 **Manuelle Verifikation**:
 
@@ -428,6 +430,12 @@ Listen und Ordnern wird sie aufgeräumt.
   in der Liste ist die automatische Sortierung wieder aktiv.
 
 ## Notizen zur Umsetzung
+
+- `SpinButton` nimmt `ref` als normale Prop (React 19) statt `forwardRef`. `TaskSortPage`
+  fokussiert darüber nach jedem Schritt den Spinbutton der verschobenen Aufgabe.
+- Das `h1` von `NameFormPage` hat jetzt überall `tabIndex={-1}`, damit der Fokus nach
+  dem Zurücksetzen dort landen kann.
+- „Fertig“ spielt `confirm`, „‹ Zurück“ den normalen Seitenwechsel.
 
 ## Verweise
 

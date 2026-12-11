@@ -13,6 +13,7 @@ import {
   type RecordingSoundEffects,
 } from './shared/sound/inMemorySoundEffects'
 import { createInMemoryOrganizerClient } from './tasks/api/inMemoryOrganizerClient'
+import { createInMemoryTaskOrderClient } from './tasks/api/inMemoryTaskOrderClient'
 import type { OrganizerClient } from './tasks/api/organizerClient'
 import type { Due, Task } from './tasks/domain/task'
 import { accessibilityViolations } from './testSupport/accessibility'
@@ -55,6 +56,7 @@ function renderApp(
       createOrganizerClient={createOrganizerClient}
       createChoreClient={() => createInMemoryChoreClient()}
       chorePersonChoiceClient={createInMemoryChorePersonChoiceClient()}
+      taskOrderClient={createInMemoryTaskOrderClient()}
       storageWarning={storageWarning}
       now={now}
       soundEffects={soundEffects}

@@ -25,6 +25,9 @@ import {
   recurringTaskCompletedAnnouncement,
   recurringTaskCompletionExplanation,
   shortCompletionCountOf,
+  sortListHeading,
+  TASK_ORDER_RESET_ANNOUNCEMENT,
+  taskPositionLabel,
   REPEAT_RHYTHM_LABELS,
   TASK_COMPLETION_EXPLANATION,
   TASK_DELETION_EXPLANATION,
@@ -389,5 +392,19 @@ describe('urgent page announcements', () => {
 describe('task row labels', () => {
   it('tells that a task has a description', () => {
     expect(WITH_DESCRIPTION_LABEL).toBe('mit Beschreibung')
+  })
+})
+
+describe('custom task order texts', () => {
+  it('names the sorting page after the list', () => {
+    expect(sortListHeading('Haushalt')).toBe('Haushalt sortieren')
+  })
+
+  it('tells the position of a task among all', () => {
+    expect(taskPositionLabel(2, 3)).toBe('Position 2 von 3')
+  })
+
+  it('tells that the custom order was reset', () => {
+    expect(TASK_ORDER_RESET_ANNOUNCEMENT).toBe('Reihenfolge zurückgesetzt.')
   })
 })

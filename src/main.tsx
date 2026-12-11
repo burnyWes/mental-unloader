@@ -9,6 +9,7 @@ import { auth, firestore, storageWarning } from './shared/auth/firebase.ts'
 import { createFirebaseAuthClient } from './shared/auth/firebaseAuthClient.ts'
 import { createWebAudioSoundEffects } from './shared/sound/webAudioSoundEffects.ts'
 import { createFirestoreOrganizerClient } from './tasks/api/firestoreOrganizerClient.ts'
+import { createLocalStorageTaskOrderClient } from './tasks/api/localStorageTaskOrderClient.ts'
 import './index.css'
 
 const appearanceClient = createLocalStorageAppearanceClient()
@@ -18,6 +19,8 @@ const appUpdateClient = createServiceWorkerAppUpdateClient()
 const authClient = createFirebaseAuthClient(auth)
 
 const chorePersonChoiceClient = createLocalStorageChorePersonChoiceClient()
+
+const taskOrderClient = createLocalStorageTaskOrderClient()
 
 const soundsPath = `${import.meta.env.BASE_URL}sounds`
 
@@ -43,6 +46,7 @@ createRoot(document.getElementById('root')!).render(
         createFirestoreChoreClient(firestore, onFailure)
       }
       chorePersonChoiceClient={chorePersonChoiceClient}
+      taskOrderClient={taskOrderClient}
       storageWarning={storageWarning}
       now={() => new Date()}
       soundEffects={soundEffects}

@@ -38,6 +38,25 @@ describe('SpinButton', () => {
     expect(field).toHaveAttribute('aria-valuemax', '12')
   })
 
+  it('can be named by a label of its own', () => {
+    render(
+      <SpinButton
+        label="Reifen wechseln"
+        value={2}
+        minimum={1}
+        maximum={3}
+        valueText="Position 2 von 3"
+        onStep={() => {}}
+      >
+        Reifen wechseln
+      </SpinButton>,
+    )
+
+    expect(
+      screen.getByRole('spinbutton', { name: 'Reifen wechseln' }),
+    ).toHaveAttribute('aria-valuetext', 'Position 2 von 3')
+  })
+
   it('tells its value as text only when given one', () => {
     renderSpinButton()
 

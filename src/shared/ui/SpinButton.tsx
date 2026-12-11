@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode, Ref } from 'react'
 
 export type SpinStep = 1 | -1
 
@@ -7,23 +7,28 @@ const STEP_OF_KEY: Partial<Record<string, SpinStep>> = {
   ArrowDown: -1,
 }
 
-type SpinButtonProps = {
-  labelledBy: string
+type SpinButtonName =
+  { labelledBy: string; label?: never } | { label: string; labelledBy?: never }
+
+type SpinButtonProps = SpinButtonName & {
   value: number
   minimum: number
   maximum: number
   valueText?: string
   onStep: (step: SpinStep) => void
+  ref?: Ref<HTMLDivElement>
   children: ReactNode
 }
 
 export function SpinButton({
   labelledBy,
+  label,
   value,
   minimum,
   maximum,
   valueText,
   onStep,
+  ref,
   children,
 }: SpinButtonProps) {
   function stepOnArrowKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -35,10 +40,12 @@ export function SpinButton({
 
   return (
     <div
+      ref={ref}
       role="spinbutton"
       className="spinButton"
       tabIndex={0}
       aria-labelledby={labelledBy}
+      aria-label={label}
       aria-valuenow={value}
       aria-valuemin={minimum}
       aria-valuemax={maximum}

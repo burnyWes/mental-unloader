@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { Due, Task } from './task'
-import { completedTasksInOrder, openTasksInOrder } from './taskOrder'
+import {
+  completedTasksInOrder,
+  moveTaskInOrder,
+  openTasksInCustomOrder,
+  openTasksInOrder,
+} from './taskOrder'
 
 const SOMEDAY: Due = { kind: 'someday' }
 
@@ -140,5 +145,115 @@ describe('completedTasksInOrder', () => {
       'spät erledigt',
       'früh erledigt',
     ])
+  })
+})
+
+describe('openTasksInCustomOrder', () => {
+  const a = task('A', SOMEDAY, 1)
+  const b = task('B', SOMEDAY, 2)
+  const n = task('N', SOMEDAY, 3)
+  const c = task('C', SOMEDAY, 4)
+  const d = task('D', SOMEDAY, 5)
+
+  it('shows the automatic order without a custom order', () => {
+    const tasks = [
+      task('Keller', SOMEDAY, 1),
+      task('Müll', urgentSince('2026-10-10'), 2),
+    ]
+
+    expect(openTasksInCustomOrder(tasks, null)).toEqual(openTasksInOrder(tasks))
+  })
+
+  it('keeps the custom order even against urgency', () => {
+    const tasks = [
+      task('Keller', SOMEDAY, 1),
+      task('Müll', urgentSince('2026-10-10'), 2),
+    ]
+
+    expect(namesOf(openTasksInCustomOrder(tasks, ['Keller', 'Müll']))).toEqual([
+      'Keller',
+      'Müll',
+    ])
+  })
+
+  it('puts a missing task right behind its automatic predecessor', () => {
+    expect(
+      namesOf(openTasksInCustomOrder([a, b, n, c, d], ['C', 'A', 'B', 'D'])),
+    ).toEqual(['C', 'A', 'B', 'N', 'D'])
+  })
+
+  it('puts a missing task without automatic predecessor first', () => {
+    const first = task('N', SOMEDAY, 0)
+
+    expect(
+      namesOf(
+        openTasksInCustomOrder([a, b, first, c, d], ['C', 'A', 'B', 'D']),
+      ),
+    ).toEqual(['N', 'C', 'A', 'B', 'D'])
+  })
+
+  it('keeps several missing tasks in their automatic order', () => {
+    const second = task('M', SOMEDAY, 3.5)
+
+    expect(
+      namesOf(
+        openTasksInCustomOrder([a, b, n, second, c, d], ['D', 'B', 'A', 'C']),
+      ),
+    ).toEqual(['D', 'B', 'N', 'M', 'A', 'C'])
+  })
+
+  it('ignores completed, deleted and foreign tasks', () => {
+    const completed = task('erledigt', SOMEDAY, 6, [5])
+
+    expect(
+      namesOf(
+        openTasksInCustomOrder(
+          [a, b, completed],
+          ['B', 'erledigt', 'weg', 'A', 'B'],
+        ),
+      ),
+    ).toEqual(['B', 'A'])
+  })
+
+  it('keeps a completed recurring task at its own place', () => {
+    const recurring = task(
+      'Müll',
+      {
+        kind: 'deadline',
+        deadline: '2026-10-17',
+        urgentFrom: 'oneWeek',
+        repetition: { rhythm: 'weekly', anchorDay: 17 },
+      },
+      9,
+      [5],
+    )
+
+    expect(
+      namesOf(openTasksInCustomOrder([a, b, recurring], ['A', 'B', 'Müll'])),
+    ).toEqual(['A', 'B', 'Müll'])
+  })
+})
+
+describe('moveTaskInOrder', () => {
+  const order = ['A', 'B', 'C']
+
+  it('moves a task up by one place', () => {
+    expect(moveTaskInOrder(order, 'B', 'up')).toEqual(['B', 'A', 'C'])
+  })
+
+  it('moves a task down by one place', () => {
+    expect(moveTaskInOrder(order, 'B', 'down')).toEqual(['A', 'C', 'B'])
+  })
+
+  it('refuses to move the first task up', () => {
+    expect(moveTaskInOrder(order, 'A', 'up')).toBeNull()
+  })
+
+  it('refuses to move the last task down', () => {
+    expect(moveTaskInOrder(order, 'C', 'down')).toBeNull()
+  })
+
+  it('refuses to move an unknown task', () => {
+    expect(moveTaskInOrder(order, 'X', 'up')).toBeNull()
   })
 })

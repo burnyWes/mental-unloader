@@ -227,3 +227,13 @@ export const TASK_DELETION_EXPLANATION = 'Sie verschwindet auf allen Geräten.'
 export function taskDeletedAnnouncement(name: string): string {
   return `Aufgabe ${name} gelöscht.`
 }
+
+export function sortListHeading(name: string): string {
+  return `${name} sortieren`
+}
+
+export function taskPositionLabel(position: number, count: number): string {
+  return `Position ${position} von ${count}`
+}
+
+export const TASK_ORDER_RESET_ANNOUNCEMENT = 'Reihenfolge zurückgesetzt.'

@@ -19,7 +19,11 @@ import {
   type TaskId,
   type UrgencyLead,
 } from '../domain/task'
-import { completedTasksInOrder, openTasksInOrder } from '../domain/taskOrder'
+import {
+  completedTasksInOrder,
+  openTasksInCustomOrder,
+  type CustomTaskOrder,
+} from '../domain/taskOrder'
 import { DEFAULT_REPEAT_RHYTHM, type RepeatRhythm } from '../domain/repetition'
 import type { FoldersOverviewFocus } from './FoldersPage'
 
@@ -96,6 +100,7 @@ export type FoldersAreaPage =
       filter: StatusFilter
       entry: TaskFlowEntry
     }
+  | { kind: 'sortList'; id: ListId; folderId: FolderId }
   | ({ kind: 'editList' } & ListDraft)
   | ({ kind: 'confirmListDeletion' } & ListDraft)
 
@@ -141,6 +146,7 @@ export type ShownFoldersAreaPage =
       filter: StatusFilter
       entry: TaskFlowEntry
     }
+  | { kind: 'sortList'; list: List; folder: Folder }
   | ({ kind: 'editList' } & ShownListDraft)
   | ({ kind: 'confirmListDeletion' } & ShownListDraft)
 
@@ -189,9 +195,10 @@ export function filterOf(task: Task, cameFrom: StatusFilter): StatusFilter {
 export function tasksShownIn(
   filter: StatusFilter,
   tasks: readonly Task[],
+  customOrder: CustomTaskOrder | null,
 ): readonly Task[] {
   return filter === 'open'
-    ? openTasksInOrder(tasks)
+    ? openTasksInCustomOrder(tasks, customOrder)
     : completedTasksInOrder(tasks)
 }
 
@@ -365,6 +372,13 @@ export function resolveFoldersAreaPage(
       )
     case 'task':
       return shownTask(organizer, page)
+    case 'sortList':
+      return shownWithList(
+        organizer,
+        page.id,
+        page.folderId,
+        (list, folder) => ({ kind: 'sortList', list, folder }),
+      )
     case 'editList':
     case 'confirmListDeletion':
       return shownWithList(

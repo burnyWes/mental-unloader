@@ -3,7 +3,12 @@ import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
 import type { Organizer } from '../domain/organizer'
 import type { Task } from '../domain/task'
-import { listFilterOf, listsShownIn } from './foldersAreaPage'
+import {
+  listFilterOf,
+  listsShownIn,
+  resolveFoldersAreaPage,
+  tasksShownIn,
+} from './foldersAreaPage'
 
 const familie: Folder = { id: 'folder-1', name: 'Familie' }
 const garten: Folder = { id: 'folder-2', name: 'Garten' }
@@ -71,5 +76,54 @@ describe('listFilterOf', () => {
     ['an empty', geburtstage],
   ])('places %s list under open', (_, shown) => {
     expect(listFilterOf(organizer, shown.id)).toBe('open')
+  })
+})
+
+describe('tasksShownIn', () => {
+  const first = task('first', haushalt.id)
+  const second = task('second', haushalt.id)
+  const done = task('done', haushalt.id, [4])
+
+  it('shows the open tasks in the custom order', () => {
+    expect(
+      tasksShownIn('open', [first, second, done], ['second', 'first']),
+    ).toEqual([second, first])
+  })
+
+  it('ignores the custom order for the completed tasks', () => {
+    expect(
+      tasksShownIn('completed', [first, second, done], ['second', 'first']),
+    ).toEqual([done])
+  })
+})
+
+describe('resolving the sorting page', () => {
+  it('shows the list with its folder', () => {
+    expect(
+      resolveFoldersAreaPage(
+        { kind: 'sortList', id: haushalt.id, folderId: familie.id },
+        organizer,
+      ),
+    ).toEqual({
+      shown: { kind: 'sortList', list: haushalt, folder: familie },
+      vanished: null,
+    })
+  })
+
+  it('shows the folder when the list vanished elsewhere', () => {
+    expect(
+      resolveFoldersAreaPage(
+        { kind: 'sortList', id: 'gone', folderId: familie.id },
+        organizer,
+      ),
+    ).toEqual({
+      shown: {
+        kind: 'folder',
+        folder: familie,
+        filter: 'open',
+        focus: { kind: 'heading' },
+      },
+      vanished: 'list',
+    })
   })
 })

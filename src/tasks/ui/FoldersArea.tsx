@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ConfirmationPage } from '../../shared/ui/ConfirmationPage'
+import { ReopenIcon } from '../../shared/ui/ReopenIcon'
 import { directionBetween } from '../../shared/ui/pageSlide'
 import { usePageSlide } from '../../shared/ui/PageSlideProvider'
 import {
@@ -18,11 +19,13 @@ import {
   listSavedAnnouncement,
   taskCreatedAnnouncement,
   taskDeletedElsewhereAnnouncement,
+  TASK_ORDER_RESET_ANNOUNCEMENT,
 } from '../domain/announcements'
+import type { TaskOrderClient } from '../api/taskOrderClient'
 import type { CalendarDay } from '../../shared/domain/calendarDay'
 import { createDescription } from '../../shared/domain/description'
 import type { Folder, FolderId } from '../domain/folder'
-import type { List } from '../domain/list'
+import type { List, ListId } from '../domain/list'
 import { createName } from '../../shared/domain/name'
 import {
   folderSummaryOf,
@@ -33,7 +36,13 @@ import {
   tasksOfFolder,
   tasksOfList,
 } from '../domain/organizer'
-import { dueAfterChange, isRecurring, type Task } from '../domain/task'
+import {
+  dueAfterChange,
+  isRecurring,
+  type Task,
+  type TaskId,
+} from '../domain/task'
+import { moveTaskInOrder, type OrderStep } from '../domain/taskOrder'
 import { FolderPage } from './FolderPage'
 import { FolderSelect } from './FolderSelect'
 import {
@@ -60,7 +69,9 @@ import { ListPage } from './ListPage'
 import { NameFormPage } from './NameFormPage'
 import { TaskFlow, type TaskFlowLeaveReason } from './TaskFlow'
 import { TaskFormPage } from './TaskFormPage'
+import { TaskSortPage } from './TaskSortPage'
 import type { OrganizerState } from './useOrganizer'
+import { useTaskOrders } from './useTaskOrders'
 
 type ShownListDraftPage = Extract<
   ShownFoldersAreaPage,
@@ -83,6 +94,7 @@ type FoldersAreaProps = {
   announce: (text: string) => void
   today: CalendarDay
   now: () => Date
+  taskOrderClient: TaskOrderClient
 }
 
 export function FoldersArea({
@@ -91,8 +103,12 @@ export function FoldersArea({
   announce,
   today,
   now,
+  taskOrderClient,
 }: FoldersAreaProps) {
-  const { slideBack, slideForward, slideItems } = usePageSlide()
+  const { slideBack, slideForward, slideItems, playSound } = usePageSlide()
+  const { customOrderOf, saveOrder, removeOrders } =
+    useTaskOrders(taskOrderClient)
+  const editListHeading = useRef<HTMLHeadingElement>(null)
   const [page, setPage] = useState<FoldersAreaPage>({
     kind: 'overview',
     focus: OVERVIEW_HEADING_FOCUS,
@@ -193,9 +209,11 @@ export function FoldersArea({
       removedAt: organizer.folders.indexOf(folder),
       removedId: folder.id,
     })
+    const listIds = idsOf(listsOfFolder(organizer, folder.id))
+    removeOrders(listIds)
     organizer.removeFolder(
       folder.id,
-      idsOf(listsOfFolder(organizer, folder.id)),
+      listIds,
       idsOf(tasksOfFolder(organizer, folder.id)),
     )
     announce(folderDeletedAnnouncement(folder.name))
@@ -225,6 +243,7 @@ export function FoldersArea({
       removedAt: listsShownIn(filter, organizer, list.folderId).indexOf(list),
       removedId: list.id,
     })
+    removeOrders([list.id])
     organizer.removeList(list.id, idsOf(tasksOfList(organizer, list.id)))
     announce(listDeletedAnnouncement(list.name))
   }
@@ -261,8 +280,16 @@ export function FoldersArea({
     })
   }
 
+  function tasksShownInList(filter: StatusFilter, listId: ListId) {
+    return tasksShownIn(
+      filter,
+      tasksOfList(organizer, listId),
+      customOrderOf(listId),
+    )
+  }
+
   function followingTask(task: Task, filter: StatusFilter): ListPageFocus {
-    const shownTasks = tasksShownIn(filter, tasksOfList(organizer, task.listId))
+    const shownTasks = tasksShownInList(filter, task.listId)
     return {
       kind: 'followingTask',
       removedAt: shownTasks.findIndex((each) => each.id === task.id),
@@ -271,7 +298,7 @@ export function FoldersArea({
   }
 
   function followingPlace(task: Task): ListPageFocus {
-    const shownTasks = tasksShownIn('open', tasksOfList(organizer, task.listId))
+    const shownTasks = tasksShownInList('open', task.listId)
     return {
       kind: 'followingPlace',
       at: shownTasks.findIndex((each) => each.id === task.id),
@@ -325,6 +352,24 @@ export function FoldersArea({
           followingTask(task, returnFilter),
         )
     }
+  }
+
+  function moveTask(list: List, id: TaskId, step: OrderStep): boolean {
+    const moved = moveTaskInOrder(
+      idsOf(tasksShownInList('open', list.id)),
+      id,
+      step,
+    )
+    if (moved === null) return false
+    saveOrder(list.id, moved)
+    return true
+  }
+
+  function resetTaskOrder(list: List) {
+    removeOrders([list.id])
+    announce(TASK_ORDER_RESET_ANNOUNCEMENT)
+    playSound('confirm')
+    editListHeading.current?.focus()
   }
 
   function followMovedTask(movedTo: List) {
@@ -476,6 +521,7 @@ export function FoldersArea({
           navigation={navigation}
           list={shown.list}
           tasks={tasksOfList(organizer, shown.list.id)}
+          customOrder={customOrderOf(shown.list.id)}
           today={today}
           filter={shown.filter}
           focus={shown.focus}
@@ -501,6 +547,15 @@ export function FoldersArea({
                 folderId: shown.list.folderId,
                 draftName: shown.list.name,
                 draftFolderId: null,
+              }),
+            )
+          }
+          onSort={() =>
+            slideForward(() =>
+              setPage({
+                kind: 'sortList',
+                id: shown.list.id,
+                folderId: shown.folder.id,
               }),
             )
           }
@@ -567,10 +622,29 @@ export function FoldersArea({
         />
       )
 
+    case 'sortList':
+      return (
+        <TaskSortPage
+          list={shown.list}
+          tasks={tasksShownInList('open', shown.list.id)}
+          onMove={(id, step) => moveTask(shown.list, id, step)}
+          onDone={() =>
+            slideBack(
+              () => showList(shown.list, shown.folder.id, 'open'),
+              'confirm',
+            )
+          }
+          onBack={() =>
+            slideBack(() => showList(shown.list, shown.folder.id, 'open'))
+          }
+        />
+      )
+
     case 'editList':
       return (
         <NameFormPage
           heading="Liste bearbeiten"
+          headingRef={editListHeading}
           name={shown.draftName}
           onNameChange={(draftName) =>
             showListDraft('editList', shown, { draftName })
@@ -592,6 +666,16 @@ export function FoldersArea({
               showListDraft('editList', shown, { draftFolderId })
             }
           />
+          {customOrderOf(shown.list.id) !== null && (
+            <button
+              type="button"
+              className="resetOrderButton"
+              onClick={() => resetTaskOrder(shown.list)}
+            >
+              <ReopenIcon />
+              Reihenfolge zurücksetzen
+            </button>
+          )}
         </NameFormPage>
       )
 

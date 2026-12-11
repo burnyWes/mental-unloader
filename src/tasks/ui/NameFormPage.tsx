@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { BackIcon } from '../../shared/ui/BackIcon'
 import { BottomBar } from '../../shared/ui/BottomBar'
 import { usePageSlide } from '../../shared/ui/PageSlideProvider'
@@ -9,6 +9,7 @@ import { InvalidName } from '../../shared/domain/name'
 
 type NameFormPageProps = {
   heading: string
+  headingRef?: Ref<HTMLHeadingElement>
   name: string
   onNameChange: (name: string) => void
   onSave: () => void
@@ -20,6 +21,7 @@ type NameFormPageProps = {
 
 export function NameFormPage({
   heading,
+  headingRef,
   name,
   onNameChange,
   onSave,
@@ -54,7 +56,9 @@ export function NameFormPage({
       <button type="button" className="backButton" onClick={onBack}>
         <BackIcon /> Zurück
       </button>
-      <h1>{heading}</h1>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {heading}
+      </h1>
       <p className="field">
         <label htmlFor="name">Name</label>
         <input

@@ -16,6 +16,7 @@ import { PageSlideProvider } from './shared/ui/PageSlideProvider'
 import { useAnnouncer } from './shared/ui/useAnnouncer'
 import { useConnectionAnnouncements } from './shared/ui/useConnectionAnnouncements'
 import type { OrganizerClient } from './tasks/api/organizerClient'
+import type { TaskOrderClient } from './tasks/api/taskOrderClient'
 
 type AppProps = {
   appearanceClient: AppearanceClient
@@ -26,6 +27,7 @@ type AppProps = {
   ) => OrganizerClient
   createChoreClient: (onFailure: (message: string) => void) => ChoreClient
   chorePersonChoiceClient: ChorePersonChoiceClient
+  taskOrderClient: TaskOrderClient
   storageWarning?: string
   now: () => Date
   soundEffects: SoundEffects
@@ -38,6 +40,7 @@ export function App({
   createOrganizerClient,
   createChoreClient,
   chorePersonChoiceClient,
+  taskOrderClient,
   storageWarning = '',
   now,
   soundEffects,
@@ -78,6 +81,7 @@ export function App({
             createOrganizerClient={createOrganizerClient}
             createChoreClient={createChoreClient}
             chorePersonChoiceClient={chorePersonChoiceClient}
+            taskOrderClient={taskOrderClient}
             appearance={appearance}
             announce={announce}
             now={now}

@@ -212,6 +212,35 @@ fieldset.field legend {
   line-height: 1;
 }
 
+.taskSortRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.taskSortRow .spinButton {
+  flex: 1;
+  min-width: 0;
+  min-height: 4rem;
+  justify-content: flex-start;
+  padding: 0.5rem 1rem;
+  background-color: var(--surface);
+  white-space: normal;
+}
+
+.taskSortName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resetOrderButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--surface);
+  border-color: var(--accentLine);
+}
+
 .overdue {
   color: var(--overdue);
 }

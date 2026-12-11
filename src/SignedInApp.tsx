@@ -14,6 +14,7 @@ import { usePageSlide } from './shared/ui/PageSlideProvider'
 import { SettingsIcon } from './shared/ui/SettingsIcon'
 import { SettingsPage, type SettingsEntry } from './shared/ui/SettingsPage'
 import type { OrganizerClient } from './tasks/api/organizerClient'
+import type { TaskOrderClient } from './tasks/api/taskOrderClient'
 import { URGENT_AREA_NAME, urgentAreaLabel } from './tasks/domain/announcements'
 import { urgentTasksOf } from './tasks/domain/organizer'
 import { FolderIcon } from './tasks/ui/FolderIcon'
@@ -49,6 +50,7 @@ type SignedInAppProps = {
   ) => OrganizerClient
   createChoreClient: (onFailure: (message: string) => void) => ChoreClient
   chorePersonChoiceClient: ChorePersonChoiceClient
+  taskOrderClient: TaskOrderClient
   appearance: Appearance
   announce: (text: string) => void
   now: () => Date
@@ -59,6 +61,7 @@ export function SignedInApp({
   createOrganizerClient,
   createChoreClient,
   chorePersonChoiceClient,
+  taskOrderClient,
   appearance,
   announce,
   now,
@@ -150,6 +153,7 @@ export function SignedInApp({
             announce={announce}
             today={today}
             now={now}
+            taskOrderClient={taskOrderClient}
           />
         )
       case 'chores':

@@ -6,14 +6,18 @@ import { useHeadingFocus } from '../../shared/ui/useHeadingFocus'
 import type { CalendarDay } from '../../shared/domain/calendarDay'
 import type { List } from '../domain/list'
 import type { Task, TaskId } from '../domain/task'
+import type { CustomTaskOrder } from '../domain/taskOrder'
 import {
   tasksShownIn,
   type ListPageFocus,
   type StatusFilter,
 } from './foldersAreaPage'
+import { SortIcon } from './SortIcon'
 import { StatusFilterButtons } from './StatusFilterButtons'
 import { TaskRow } from './TaskRow'
 import { useTaskRowFocus, withoutRemovedTask } from './useTaskRowFocus'
+
+const SORTABLE_TASK_COUNT = 2
 
 const EMPTY_FILTER_TEXTS: Record<StatusFilter, string> = {
   open: 'Keine offenen Aufgaben.',
@@ -28,11 +32,13 @@ type ListPageProps = {
   navigation: ReactNode
   list: List
   tasks: readonly Task[]
+  customOrder: CustomTaskOrder | null
   today: CalendarDay
   filter: StatusFilter
   focus: ListPageFocus
   onBack: () => void
   onEdit: () => void
+  onSort: () => void
   onFilter: (filter: StatusFilter) => void
   onCreateTask: () => void
   onOpenTask: (task: Task) => void
@@ -43,11 +49,13 @@ export function ListPage({
   navigation,
   list,
   tasks,
+  customOrder,
   today,
   filter,
   focus,
   onBack,
   onEdit,
+  onSort,
   onFilter,
   onCreateTask,
   onOpenTask,
@@ -56,7 +64,7 @@ export function ListPage({
   const heading = useHeadingFocus()
 
   function rowsOf(kind: StatusFilter): readonly Task[] {
-    const shown = tasksShownIn(kind, tasks)
+    const shown = tasksShownIn(kind, tasks, customOrder)
     return kind === filter ? withoutRemovedTask(shown, focus, idOf) : shown
   }
 
@@ -70,6 +78,8 @@ export function ListPage({
     focus,
     heading,
   )
+
+  const sortable = filter === 'open' && rows.length >= SORTABLE_TASK_COUNT
 
   function emptyText(): string {
     if (counts.open + counts.completed === 0) return 'Noch keine Aufgaben.'
@@ -88,6 +98,16 @@ export function ListPage({
             {list.name}
           </h1>
           <div className="pageHeaderButtons">
+            {sortable && (
+              <button
+                type="button"
+                className="headerButton"
+                aria-label="Aufgaben sortieren"
+                onClick={onSort}
+              >
+                <SortIcon />
+              </button>
+            )}
             <button
               type="button"
               className="headerButton"

@@ -9,6 +9,10 @@ import {
   createInMemoryOrganizerClient,
   type InMemoryOrganizerClient,
 } from '../api/inMemoryOrganizerClient'
+import {
+  createInMemoryTaskOrderClient,
+  type StoringTaskOrderClient,
+} from '../api/inMemoryTaskOrderClient'
 import { calendarDayOf } from '../../shared/domain/calendarDay'
 import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
@@ -39,9 +43,11 @@ function withHearing(hearing: Hearing | undefined, area: ReactNode) {
 export function FoldersAreaHarness({
   client,
   hearing,
+  taskOrderClient,
 }: {
   client: InMemoryOrganizerClient
   hearing?: Hearing
+  taskOrderClient: StoringTaskOrderClient
 }) {
   const [organizerClient] = useState(() => client)
   const organizer = useOrganizer(organizerClient)
@@ -61,6 +67,7 @@ export function FoldersAreaHarness({
           announce={announce}
           today={calendarDayOf(TENTH_OF_OCTOBER_MORNING)}
           now={() => TENTH_OF_OCTOBER_MORNING}
+          taskOrderClient={taskOrderClient}
         />,
       )}
       <Announcer text={spokenText} />
@@ -73,12 +80,17 @@ export function renderFoldersArea(
   lists: readonly List[] = [],
   tasks: readonly Task[] = [],
   hearing?: Hearing,
+  taskOrderClient: StoringTaskOrderClient = createInMemoryTaskOrderClient(),
 ) {
   const client = createInMemoryOrganizerClient({ folders, lists, tasks })
   const rendered = render(
-    <FoldersAreaHarness client={client} hearing={hearing} />,
+    <FoldersAreaHarness
+      client={client}
+      hearing={hearing}
+      taskOrderClient={taskOrderClient}
+    />,
   )
-  return { client, container: rendered.container }
+  return { client, taskOrderClient, container: rendered.container }
 }
 
 export function heading(name: string) {

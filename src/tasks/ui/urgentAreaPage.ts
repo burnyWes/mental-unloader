@@ -14,10 +14,12 @@ export type UrgentPageFocus = Exclude<ListPageFocus, { kind: 'arrivingTask' }>
 
 export type UrgentAreaPage =
   | { kind: 'overview'; focus: UrgentPageFocus }
+  | { kind: 'sort' }
   | { kind: 'task'; id: TaskId; entry: TaskFlowEntry; openedAt: number }
 
 export type ShownUrgentAreaPage =
   | { kind: 'overview'; focus: UrgentPageFocus }
+  | { kind: 'sort' }
   | {
       kind: 'task'
       task: Task
@@ -48,7 +50,7 @@ export function resolveUrgentAreaPage(
   page: UrgentAreaPage,
   organizer: Organizer,
 ): ResolvedUrgentAreaPage {
-  if (page.kind === 'overview') return { shown: page, vanished: false }
+  if (page.kind !== 'task') return { shown: page, vanished: false }
   const task = taskById(organizer.tasks, page.id)
   if (task === null) return OVERVIEW_AFTER_TASK_VANISHED
   const list = listOfTask(organizer, task)

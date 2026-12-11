@@ -28,6 +28,8 @@ import {
   sortListHeading,
   TASK_ORDER_RESET_ANNOUNCEMENT,
   taskPositionLabel,
+  taskWithOriginLabel,
+  URGENT_SORT_HEADING,
   REPEAT_RHYTHM_LABELS,
   TASK_COMPLETION_EXPLANATION,
   TASK_DELETION_EXPLANATION,
@@ -402,6 +404,16 @@ describe('custom task order texts', () => {
 
   it('tells the position of a task among all', () => {
     expect(taskPositionLabel(2, 3)).toBe('Position 2 von 3')
+  })
+
+  it('names the sorting page of the urgent tasks', () => {
+    expect(URGENT_SORT_HEADING).toBe('Dringend sortieren')
+  })
+
+  it('names a task together with its folder and list', () => {
+    expect(taskWithOriginLabel('Reifen wechseln', 'Auto', 'Wartung')).toBe(
+      'Reifen wechseln, Auto, Wartung',
+    )
   })
 
   it('tells that the custom order was reset', () => {

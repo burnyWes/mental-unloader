@@ -1,8 +1,13 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  createInMemorySoundEffects,
+  type RecordingSoundEffects,
+} from '../../shared/sound/inMemorySoundEffects'
 import { Announcer } from '../../shared/ui/Announcer'
+import { PageSlideProvider } from '../../shared/ui/PageSlideProvider'
 import { useAnnouncer } from '../../shared/ui/useAnnouncer'
 import { accessibilityViolations } from '../../testSupport/accessibility'
 import {
@@ -14,6 +19,10 @@ import {
   type InMemoryOrganizerClient,
 } from '../api/inMemoryOrganizerClient'
 import {
+  createInMemoryTaskOrderClient,
+  type StoringTaskOrderClient,
+} from '../api/inMemoryTaskOrderClient'
+import {
   calendarDayOf,
   type CalendarDay,
 } from '../../shared/domain/calendarDay'
@@ -21,6 +30,7 @@ import type { Folder } from '../domain/folder'
 import type { List } from '../domain/list'
 import { urgentTasksOf } from '../domain/organizer'
 import type { Due, Task, UrgencyLead } from '../domain/task'
+import type { CustomTaskOrder } from '../domain/taskOrder'
 import {
   announced,
   button,
@@ -111,12 +121,35 @@ const REIFEN_ROW = 'Reifen wechseln, überfällig seit 8. Oktober, Auto, Wartung
 const OELWECHSEL_ROW =
   'Ölwechsel, Stichtag 15. Oktober, dringend, Auto, Wartung'
 
-function UrgentAreaHarness({ client }: { client: InMemoryOrganizerClient }) {
+type UrgentAreaHarnessProps = {
+  client: InMemoryOrganizerClient
+  taskOrderClient: StoringTaskOrderClient
+  soundEffects?: RecordingSoundEffects
+}
+
+function withSounds(
+  soundEffects: RecordingSoundEffects | undefined,
+  area: ReactNode,
+) {
+  if (soundEffects === undefined) return area
+  return (
+    <PageSlideProvider animations={false} sounds soundEffects={soundEffects}>
+      {area}
+    </PageSlideProvider>
+  )
+}
+
+function UrgentAreaHarness({
+  client,
+  taskOrderClient,
+  soundEffects,
+}: UrgentAreaHarnessProps) {
   const [organizerClient] = useState(() => client)
   const organizer = useOrganizer(organizerClient)
   const { spokenText, announce } = useAnnouncer()
 
-  return (
+  return withSounds(
+    soundEffects,
     <>
       <UrgentArea
         organizer={organizer}
@@ -129,20 +162,32 @@ function UrgentAreaHarness({ client }: { client: InMemoryOrganizerClient }) {
         announce={announce}
         today={TENTH_OF_OCTOBER}
         now={() => TENTH_OF_OCTOBER_MORNING}
+        taskOrderClient={taskOrderClient}
       />
       <Announcer text={spokenText} />
-    </>
+    </>,
   )
 }
 
-function renderUrgentArea(tasks: readonly Task[] = ALL_TASKS) {
+function renderUrgentArea(
+  tasks: readonly Task[] = ALL_TASKS,
+  urgentOrder: CustomTaskOrder | null = null,
+  soundEffects?: RecordingSoundEffects,
+) {
   const client = createInMemoryOrganizerClient({
     folders: [familie, auto],
     lists: [haushalt, wartung],
     tasks,
   })
-  const rendered = render(<UrgentAreaHarness client={client} />)
-  return { client, container: rendered.container }
+  const taskOrderClient = createInMemoryTaskOrderClient({}, urgentOrder)
+  const rendered = render(
+    <UrgentAreaHarness
+      client={client}
+      taskOrderClient={taskOrderClient}
+      soundEffects={soundEffects}
+    />,
+  )
+  return { client, taskOrderClient, container: rendered.container }
 }
 
 function rowNames() {
@@ -410,6 +455,242 @@ describe('UrgentArea urgent page', () => {
     const { container } = renderUrgentArea()
 
     expect(await accessibilityViolations(container)).toEqual([])
+  })
+})
+
+describe('UrgentArea sorting the urgent tasks', () => {
+  const MUELL_SPIN = 'Müll rausbringen, Familie, Haushalt'
+  const REIFEN_SPIN = 'Reifen wechseln, Auto, Wartung'
+  const OELWECHSEL_SPIN = 'Ölwechsel, Auto, Wartung'
+  const OELWECHSEL_FIRST = [oelwechsel.id, muell.id, reifen.id]
+
+  let soundEffects: RecordingSoundEffects
+
+  beforeEach(() => {
+    soundEffects = createInMemorySoundEffects()
+  })
+
+  function renderSorting(
+    tasks: readonly Task[] = ALL_TASKS,
+    urgentOrder: CustomTaskOrder | null = null,
+  ) {
+    return renderUrgentArea(tasks, urgentOrder, soundEffects)
+  }
+
+  async function openSorting() {
+    await userEvent.click(button('Aufgaben sortieren'))
+  }
+
+  function spinButton(name: string) {
+    return screen.getByRole('spinbutton', { name })
+  }
+
+  function spinButtonNames() {
+    return screen
+      .getAllByRole('spinbutton')
+      .map((each) => each.getAttribute('aria-label'))
+  }
+
+  function shownTaskNames() {
+    return rowNames().map((name) => name?.replace(/,.*/, ''))
+  }
+
+  async function pressOn(element: HTMLElement, key: string) {
+    element.focus()
+    await userEvent.keyboard(`{${key}}`)
+  }
+
+  it('offers no sorting for a single urgent task', () => {
+    renderSorting([muell, keller])
+
+    expect(
+      screen.queryByRole('button', { name: 'Aufgaben sortieren' }),
+    ).toBeNull()
+  })
+
+  it('offers sorting from two urgent tasks on', () => {
+    renderSorting([muell, reifen])
+
+    expect(button('Aufgaben sortieren')).toBeInTheDocument()
+  })
+
+  it('shows each urgent task as a spin button named with its origin', async () => {
+    const { container } = renderSorting()
+
+    await openSorting()
+
+    expect(heading('Dringend sortieren')).toHaveFocus()
+    expect(spinButtonNames()).toEqual([
+      MUELL_SPIN,
+      REIFEN_SPIN,
+      OELWECHSEL_SPIN,
+    ])
+    expect(spinButton(REIFEN_SPIN)).toHaveAttribute(
+      'aria-valuetext',
+      'Position 2 von 3',
+    )
+    const origin = spinButton(REIFEN_SPIN).querySelector('.taskRowOrigin')
+    expect(origin).toHaveTextContent('Auto › Wartung')
+    expect(origin).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(button('Zurück')).toBeInTheDocument()
+    expect(await accessibilityViolations(container)).toEqual([])
+  })
+
+  it('moves a task up, keeps it focused and stores the order on this device only', async () => {
+    const { taskOrderClient } = renderSorting()
+    await openSorting()
+
+    await pressOn(spinButton(REIFEN_SPIN), 'ArrowUp')
+
+    expect(spinButtonNames()).toEqual([
+      REIFEN_SPIN,
+      MUELL_SPIN,
+      OELWECHSEL_SPIN,
+    ])
+    expect(spinButton(REIFEN_SPIN)).toHaveFocus()
+    expect(spinButton(REIFEN_SPIN)).toHaveAttribute(
+      'aria-valuetext',
+      'Position 1 von 3',
+    )
+    expect(soundEffects.played().at(-1)).toBe('arrow')
+    expect(taskOrderClient.storedUrgentOrder()).toEqual([
+      reifen.id,
+      muell.id,
+      oelwechsel.id,
+    ])
+    expect(taskOrderClient.storedOrders()).toEqual({})
+  })
+
+  it('refuses to move the first task further up', async () => {
+    const { taskOrderClient } = renderSorting()
+    await openSorting()
+
+    await pressOn(spinButton(MUELL_SPIN), 'ArrowUp')
+
+    expect(soundEffects.played().at(-1)).toBe('refuse')
+    expect(spinButtonNames()[0]).toBe(MUELL_SPIN)
+    expect(taskOrderClient.storedUrgentOrder()).toBeNull()
+  })
+
+  it('shows the custom order after done, with the heading focused', async () => {
+    renderSorting()
+    await openSorting()
+    await pressOn(spinButton(OELWECHSEL_SPIN), 'ArrowUp')
+
+    await userEvent.click(button('Fertig'))
+
+    expect(soundEffects.played().at(-1)).toBe('confirm')
+    expect(heading('Dringend')).toHaveFocus()
+    expect(shownTaskNames()).toEqual([
+      'Müll rausbringen',
+      'Ölwechsel',
+      'Reifen wechseln',
+    ])
+  })
+
+  it('goes back to the urgent page with the heading focused', async () => {
+    renderSorting()
+    await openSorting()
+
+    await userEvent.click(button('Zurück'))
+
+    expect(heading('Dringend')).toHaveFocus()
+  })
+
+  it('shows a custom order stored on this device right away', () => {
+    renderSorting(ALL_TASKS, OELWECHSEL_FIRST)
+
+    expect(shownTaskNames()).toEqual([
+      'Ölwechsel',
+      'Müll rausbringen',
+      'Reifen wechseln',
+    ])
+  })
+
+  it('places a newly urgent task behind its automatic predecessor', () => {
+    const { client } = renderSorting(ALL_TASKS, OELWECHSEL_FIRST)
+    const urgentKeller: Task = {
+      ...keller,
+      due: { kind: 'urgent', since: '2026-10-05' },
+    }
+
+    act(() =>
+      client.arrivesFromElsewhere({
+        tasks: [zahnriemen, oelwechsel, urgentKeller, reifen, muell],
+      }),
+    )
+
+    expect(shownTaskNames()).toEqual([
+      'Ölwechsel',
+      'Müll rausbringen',
+      'Keller aufräumen',
+      'Reifen wechseln',
+    ])
+  })
+
+  it('focuses the row following in the custom order after completing one', async () => {
+    renderSorting(ALL_TASKS, OELWECHSEL_FIRST)
+
+    await userEvent.click(button('Müll rausbringen erledigen'))
+    await userEvent.click(button('Erledigen'))
+
+    expect(button(REIFEN_ROW)).toHaveFocus()
+  })
+
+  it('returns to the check box in the custom order when the completion is cancelled', async () => {
+    renderSorting(ALL_TASKS, OELWECHSEL_FIRST)
+
+    await userEvent.click(button('Ölwechsel erledigen'))
+    await userEvent.click(button('Abbrechen'))
+
+    expect(button('Ölwechsel erledigen')).toHaveFocus()
+  })
+
+  it('resets the order at once and stays sorting', async () => {
+    const { taskOrderClient } = renderSorting(ALL_TASKS, OELWECHSEL_FIRST)
+    await openSorting()
+
+    await userEvent.click(button('Zurücksetzen'))
+
+    expect(announced()).toHaveTextContent('Reihenfolge zurückgesetzt.')
+    expect(soundEffects.played().at(-1)).toBe('confirm')
+    expect(spinButtonNames()).toEqual([
+      MUELL_SPIN,
+      REIFEN_SPIN,
+      OELWECHSEL_SPIN,
+    ])
+    expect(taskOrderClient.storedUrgentOrder()).toBeNull()
+    expect(heading('Dringend sortieren')).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Zurücksetzen' })).toBeNull()
+  })
+
+  it('offers no reset without a custom order', async () => {
+    renderSorting()
+
+    await openSorting()
+
+    expect(screen.queryByRole('button', { name: 'Zurücksetzen' })).toBeNull()
+  })
+
+  it('drops the row of a task completed elsewhere and stays sorting', async () => {
+    const { client } = renderSorting()
+    await openSorting()
+
+    act(() =>
+      client.arrivesFromElsewhere({
+        tasks: [
+          zahnriemen,
+          oelwechsel,
+          keller,
+          { ...reifen, completions: [1] },
+          muell,
+        ],
+      }),
+    )
+
+    expect(heading('Dringend sortieren')).toBeInTheDocument()
+    expect(spinButtonNames()).toEqual([MUELL_SPIN, OELWECHSEL_SPIN])
   })
 })
 

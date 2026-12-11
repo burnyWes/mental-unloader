@@ -49,6 +49,15 @@ const openedPage: UrgentAreaPage = {
 }
 
 describe('resolveUrgentAreaPage', () => {
+  it('passes the sort page through', () => {
+    const page: UrgentAreaPage = { kind: 'sort' }
+
+    expect(resolveUrgentAreaPage(page, organizer)).toEqual({
+      shown: page,
+      vanished: false,
+    })
+  })
+
   it('passes the overview through', () => {
     const page: UrgentAreaPage = {
       kind: 'overview',

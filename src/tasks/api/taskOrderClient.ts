@@ -7,4 +7,7 @@ export interface TaskOrderClient {
   readOrders(): TaskOrders
   writeOrder(listId: ListId, order: CustomTaskOrder): void
   removeOrders(listIds: readonly ListId[]): void
+  readUrgentOrder(): CustomTaskOrder | null
+  writeUrgentOrder(order: CustomTaskOrder): void
+  removeUrgentOrder(): void
 }

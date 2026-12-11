@@ -15,8 +15,10 @@ import {
   taskCountOfList,
   tasksOfFolder,
   tasksOfList,
+  urgentTasksInCustomOrder,
   urgentTasksOf,
   type Organizer,
+  type UrgentTask,
 } from './organizer'
 import type { Due, Task } from './task'
 
@@ -473,5 +475,63 @@ describe('completesList', () => {
 
   it('is false for a task that is already completed', () => {
     expect(completesList(organizerWith([done]), done)).toBe(false)
+  })
+})
+
+describe('urgentTasksInCustomOrder', () => {
+  const wartung = list('list-6', 'Wartung', garten.id)
+
+  function urgentRow(id: string, from: List = haushalt): UrgentTask {
+    return {
+      task: task(id, from.id, urgent),
+      list: from,
+      folder: from.folderId === familie.id ? familie : garten,
+    }
+  }
+
+  const a = urgentRow('A')
+  const b = urgentRow('B', wartung)
+  const c = urgentRow('C')
+  const d = urgentRow('D', wartung)
+  const e = urgentRow('E', beete)
+
+  function idsOf(rows: readonly UrgentTask[]) {
+    return rows.map((each) => each.task.id)
+  }
+
+  it('shows the automatic order without a custom order', () => {
+    const rows = [a, b, c]
+
+    expect(urgentTasksInCustomOrder(rows, null)).toBe(rows)
+  })
+
+  it('keeps the custom order across lists', () => {
+    expect(idsOf(urgentTasksInCustomOrder([a, b, c], ['C', 'B', 'A']))).toEqual(
+      ['C', 'B', 'A'],
+    )
+  })
+
+  it('puts a newly urgent task behind its predecessor among the urgent tasks', () => {
+    expect(
+      idsOf(urgentTasksInCustomOrder([a, b, c, d, e], ['D', 'A', 'C', 'B'])),
+    ).toEqual(['D', 'E', 'A', 'C', 'B'])
+  })
+
+  it('puts a newly urgent task without predecessor first', () => {
+    expect(idsOf(urgentTasksInCustomOrder([e, a, b], ['B', 'A']))).toEqual([
+      'E',
+      'B',
+      'A',
+    ])
+  })
+
+  it('ignores ids of tasks no longer urgent, completed or deleted', () => {
+    expect(
+      idsOf(urgentTasksInCustomOrder([a, b], ['gone', 'B', 'keller', 'A'])),
+    ).toEqual(['B', 'A'])
+  })
+
+  it('keeps the origin of each row', () => {
+    expect(urgentTasksInCustomOrder([a, b], ['B', 'A'])).toEqual([b, a])
   })
 })

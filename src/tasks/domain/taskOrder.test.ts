@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Due, Task } from './task'
 import {
   completedTasksInOrder,
+  inCustomOrder,
   moveTaskInOrder,
   openTasksInCustomOrder,
   openTasksInOrder,
@@ -231,6 +232,24 @@ describe('openTasksInCustomOrder', () => {
     expect(
       namesOf(openTasksInCustomOrder([a, b, recurring], ['A', 'B', 'Müll'])),
     ).toEqual(['A', 'B', 'Müll'])
+  })
+})
+
+describe('inCustomOrder', () => {
+  type Row = { label: string; taskId: string }
+
+  function row(taskId: string): Row {
+    return { label: `row of ${taskId}`, taskId }
+  }
+
+  it('orders any items by the task ids they carry', () => {
+    const rows = [row('A'), row('B'), row('N'), row('C')]
+
+    expect(
+      inCustomOrder(rows, ['C', 'A', 'B'], (each) => each.taskId).map(
+        (each) => each.label,
+      ),
+    ).toEqual(['row of C', 'row of A', 'row of B', 'row of N'])
   })
 })
 

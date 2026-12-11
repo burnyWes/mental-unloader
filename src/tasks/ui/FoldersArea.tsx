@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ConfirmationPage } from '../../shared/ui/ConfirmationPage'
-import { ReopenIcon } from '../../shared/ui/ReopenIcon'
 import { directionBetween } from '../../shared/ui/pageSlide'
 import { usePageSlide } from '../../shared/ui/PageSlideProvider'
 import {
@@ -17,6 +16,7 @@ import {
   listDeletionHeading,
   listMovedAnnouncement,
   listSavedAnnouncement,
+  sortListHeading,
   taskCreatedAnnouncement,
   taskDeletedElsewhereAnnouncement,
   TASK_ORDER_RESET_ANNOUNCEMENT,
@@ -108,7 +108,6 @@ export function FoldersArea({
   const { slideBack, slideForward, slideItems, playSound } = usePageSlide()
   const { customOrderOf, saveOrder, removeOrders } =
     useTaskOrders(taskOrderClient)
-  const editListHeading = useRef<HTMLHeadingElement>(null)
   const [page, setPage] = useState<FoldersAreaPage>({
     kind: 'overview',
     focus: OVERVIEW_HEADING_FOCUS,
@@ -369,7 +368,6 @@ export function FoldersArea({
     removeOrders([list.id])
     announce(TASK_ORDER_RESET_ANNOUNCEMENT)
     playSound('confirm')
-    editListHeading.current?.focus()
   }
 
   function followMovedTask(movedTo: List) {
@@ -625,9 +623,13 @@ export function FoldersArea({
     case 'sortList':
       return (
         <TaskSortPage
-          list={shown.list}
-          tasks={tasksShownInList('open', shown.list.id)}
+          heading={sortListHeading(shown.list.name)}
+          rows={tasksShownInList('open', shown.list.id).map((task) => ({
+            task,
+          }))}
           onMove={(id, step) => moveTask(shown.list, id, step)}
+          canReset={customOrderOf(shown.list.id) !== null}
+          onReset={() => resetTaskOrder(shown.list)}
           onDone={() =>
             slideBack(
               () => showList(shown.list, shown.folder.id, 'open'),
@@ -644,7 +646,6 @@ export function FoldersArea({
       return (
         <NameFormPage
           heading="Liste bearbeiten"
-          headingRef={editListHeading}
           name={shown.draftName}
           onNameChange={(draftName) =>
             showListDraft('editList', shown, { draftName })
@@ -666,16 +667,6 @@ export function FoldersArea({
               showListDraft('editList', shown, { draftFolderId })
             }
           />
-          {customOrderOf(shown.list.id) !== null && (
-            <button
-              type="button"
-              className="resetOrderButton"
-              onClick={() => resetTaskOrder(shown.list)}
-            >
-              <ReopenIcon />
-              Reihenfolge zurücksetzen
-            </button>
-          )}
         </NameFormPage>
       )
 

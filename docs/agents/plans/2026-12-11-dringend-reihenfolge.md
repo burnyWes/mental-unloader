@@ -261,7 +261,7 @@ vorbereitet. Auf „Liste bearbeiten“ entfällt der Knopf.
 
 **Aufgaben**:
 
-- [ ] `FoldersAreaTaskOrder.test.tsx` zuerst anpassen:
+- [x] `FoldersAreaTaskOrder.test.tsx` zuerst anpassen:
   - Die Tests „offers no reset without a custom order“, „offers the reset accessibly…“,
     „resets the order at once and keeps the draft“ und „shows the automatic order again
     after the reset“ beziehen sich jetzt auf den Sortiermodus:
@@ -274,14 +274,14 @@ vorbereitet. Auf „Liste bearbeiten“ entfällt der Knopf.
   - Neuer Test: „Liste bearbeiten“ zeigt auch bei eigener Reihenfolge keinen Knopf
     „Reihenfolge zurücksetzen“.
   - Die Tests zum Löschen von Liste und Ordner bleiben unverändert.
-- [ ] `TaskSortPage.tsx`:
+- [x] `TaskSortPage.tsx`:
   - `list` wird zu `heading: string`, `tasks` zu `rows: readonly TaskSortRow[]`.
   - Neue Props `canReset` und `onReset`.
   - In der `BottomBar` steht `{canReset && <button>⟲ Zurücksetzen</button>}` (mit
     `ReopenIcon`) vor „Fertig“.
   - Beim Klick wird `onReset()` aufgerufen. Danach setzt die Seite `movedTask` auf `null`
     und fokussiert `heading.current`.
-- [ ] `FoldersArea.tsx`, `case 'sortList'`:
+- [x] `FoldersArea.tsx`, `case 'sortList'`:
   - `heading={sortListHeading(shown.list.name)}`
   - `rows` aus `tasksShownInList('open', …)` als `{ task }`
   - `canReset={customOrderOf(shown.list.id) !== null}`
@@ -289,16 +289,16 @@ vorbereitet. Auf „Liste bearbeiten“ entfällt der Knopf.
     und `playSound('confirm')` auf.
   - In `case 'editList'` entfällt der Knopf, ebenso `editListHeading` und die alte
     Fokuszeile in `resetTaskOrder`.
-- [ ] `NameFormPage.tsx`: Prop `headingRef` entfernen.
-- [ ] `index.css`: `.resetOrderButton` (`index.css:236`) entfernen, er ist danach ungenutzt. Der Knopf in der
+- [x] `NameFormPage.tsx`: Prop `headingRef` entfernen.
+- [x] `index.css`: `.resetOrderButton` (`index.css:236`) entfernen, er ist danach ungenutzt. Der Knopf in der
   `BottomBar` nutzt deren Standardstil.
 
 **Automatisierte Verifikation**:
 
-- [ ] `npx vitest run src/tasks/ui/FoldersAreaTaskOrder.test.tsx` läuft grün.
-- [ ] `npm run test && npm run test:rules` läuft grün.
-- [ ] `npm run lint` läuft fehlerfrei, inklusive Architekturgrenzen.
-- [ ] `npm run build` läuft fehlerfrei.
+- [x] `npx vitest run src/tasks/ui/FoldersAreaTaskOrder.test.tsx` läuft grün.
+- [x] `npm run test && npm run test:rules` läuft grün.
+- [x] `npm run lint` läuft fehlerfrei, inklusive Architekturgrenzen.
+- [x] `npm run build` läuft fehlerfrei.
 
 **Manuelle Verifikation**:
 
@@ -316,24 +316,24 @@ Zurücksetzen.
 
 **Aufgaben**:
 
-- [ ] `taskOrder.test.ts` muss mit dem generischen `inCustomOrder` unverändert grün
+- [x] `taskOrder.test.ts` muss mit dem generischen `inCustomOrder` unverändert grün
   bleiben. Ein Test mit Objekten statt `Task` (eigene `idOf`) kommt dazu.
-- [ ] `organizer.test.ts` zuerst schreiben, dann `urgentTasksInCustomOrder`:
+- [x] `organizer.test.ts` zuerst schreiben, dann `urgentTasksInCustomOrder`:
   - `null` liefert die Eingabe unverändert.
   - Die eigene Reihenfolge gewinnt über Listen hinweg.
   - Eine neu dringende Aufgabe steht hinter ihrem Vorgänger in der Dringend-Liste (Beispiel
     aus dem Zielbild), ohne Vorgänger steht sie vorn.
   - Ids nicht dringender, erledigter oder gelöschter Aufgaben werden ignoriert.
   - Herkunft (`list`, `folder`) bleibt an jeder Zeile erhalten.
-- [ ] `announcements.ts` + Tests: `URGENT_SORT_HEADING`, `taskWithOriginLabel`.
-- [ ] `taskOrderClient.ts`, `inMemoryTaskOrderClient.ts`: Urgent-Methoden.
-- [ ] `localStorageTaskOrderClient.test.ts` zuerst ergänzen, dann den Adapter:
+- [x] `announcements.ts` + Tests: `URGENT_SORT_HEADING`, `taskWithOriginLabel`.
+- [x] `taskOrderClient.ts`, `inMemoryTaskOrderClient.ts`: Urgent-Methoden.
+- [x] `localStorageTaskOrderClient.test.ts` zuerst ergänzen, dann den Adapter:
   - liest die gespeicherte Reihenfolge
   - liest `null`, kaputtes JSON und Werte, die kein String-Array sind, als `null`
   - `writeUrgentOrder` lässt `taskOrders` unberührt, und umgekehrt
   - `removeUrgentOrder` entfernt den Schlüssel
   - bleibt ohne Speicher und bei blockiertem Speicher benutzbar
-- [ ] `useUrgentTaskOrder.ts`:
+- [x] `useUrgentTaskOrder.ts`:
   ```ts
   export function useUrgentTaskOrder(client: TaskOrderClient) {
     const [customOrder, setCustomOrder] = useState(() => client.readUrgentOrder())
@@ -342,15 +342,15 @@ Zurücksetzen.
     return { customOrder, saveOrder, removeOrder }
   }
   ```
-- [ ] `urgentAreaPage.ts` + `urgentAreaPage.test.ts`: Seite `{ kind: 'sort' }` wird
+- [x] `urgentAreaPage.ts` + `urgentAreaPage.test.ts`: Seite `{ kind: 'sort' }` wird
   unverändert aufgelöst.
-- [ ] `TaskSortPage.tsx`: Zeile mit Herkunft:
+- [x] `TaskSortPage.tsx`: Zeile mit Herkunft:
   - Ist `origin` gesetzt, wird `label` zu `taskWithOriginLabel(task.name, origin.folderName, origin.listName)`.
   - Unter `taskSortName` steht `<span className="taskRowOrigin" aria-hidden="true">Ordner › Liste</span>`.
-- [ ] `UrgentPage.tsx`: Prop `onSort`. Der Kopf wird wie in `ListPage` mit ⇅
+- [x] `UrgentPage.tsx`: Prop `onSort`. Der Kopf wird wie in `ListPage` mit ⇅
   (`aria-label="Aufgaben sortieren"`, `SortIcon`) aufgebaut, sichtbar nur bei
   `rows.length >= 2`.
-- [ ] `UrgentArea.tsx`:
+- [x] `UrgentArea.tsx`:
   - Prop `taskOrderClient`, `useUrgentTaskOrder`.
   - `shownUrgentTasks = urgentTasksInCustomOrder(urgentTasks, customOrder)` ersetzt
     `urgentTasks` in `openTask`, `leaveTask` und `UrgentPage`.
@@ -366,9 +366,9 @@ Zurücksetzen.
     - `onBack`: `slideBack(…)`
     
     Beide führen zu `{ kind: 'overview', focus: URGENT_HEADING_FOCUS }`.
-- [ ] `SignedInApp.tsx`: `taskOrderClient` an `UrgentArea` durchreichen.
-- [ ] `index.css`: Herkunftszeile in der Sortierzeile.
-- [ ] `UrgentArea.test.tsx`: `UrgentAreaHarness` bekommt einen
+- [x] `SignedInApp.tsx`: `taskOrderClient` an `UrgentArea` durchreichen.
+- [x] `index.css`: Herkunftszeile in der Sortierzeile.
+- [x] `UrgentArea.test.tsx`: `UrgentAreaHarness` bekommt einen
   `createInMemoryTaskOrderClient`, `renderUrgentArea` gibt ihn zurück. Neuer
   `describe('UrgentArea sorting the urgent tasks')`:
   - ⇅ fehlt bei einer Zeile und erscheint ab 2.
@@ -388,20 +388,20 @@ Zurücksetzen.
     der Fokus liegt auf der Überschrift.
   - Wird während des Sortierens eine Aufgabe auf einem anderen Gerät erledigt,
     verschwindet ihre Zeile und die Seite bleibt offen.
-- [ ] `App.test.tsx`: Den In-Memory-Client gibt es dort bereits. Es ist nur zu prüfen,
+- [x] `App.test.tsx`: Den In-Memory-Client gibt es dort bereits. Es ist nur zu prüfen,
   ob Anpassungen nötig sind.
-- [ ] E2E `e2e/taskOrder.spec.ts`, neuer Test: zwei 🔥-Aufgaben in verschiedenen Listen
+- [x] E2E `e2e/taskOrder.spec.ts`, neuer Test: zwei 🔥-Aufgaben in verschiedenen Listen
   anlegen, auf „Dringend“ ⇅ öffnen, die zweite per `ArrowUp` nach oben schieben,
   „Fertig“ drücken und neu laden. Die Reihenfolge bleibt erhalten, und der Fokus bleibt
   nach dem Schritt auf dem Spinbutton.
 
 **Automatisierte Verifikation**:
 
-- [ ] `npx vitest run src/tasks/domain/taskOrder.test.ts src/tasks/domain/organizer.test.ts src/tasks/domain/announcements.test.ts src/tasks/api/localStorageTaskOrderClient.test.ts src/tasks/ui/urgentAreaPage.test.ts src/tasks/ui/UrgentArea.test.tsx` läuft grün.
-- [ ] `npm run test && npm run test:rules` läuft grün.
-- [ ] `npm run lint` läuft fehlerfrei, inklusive Architekturgrenzen.
-- [ ] `npm run build` läuft fehlerfrei.
-- [ ] `npm run test:e2e`: `e2e/taskOrder.spec.ts` läuft grün. Die bekannten Ausfälle aus
+- [x] `npx vitest run src/tasks/domain/taskOrder.test.ts src/tasks/domain/organizer.test.ts src/tasks/domain/announcements.test.ts src/tasks/api/localStorageTaskOrderClient.test.ts src/tasks/ui/urgentAreaPage.test.ts src/tasks/ui/UrgentArea.test.tsx` läuft grün.
+- [x] `npm run test && npm run test:rules` läuft grün.
+- [x] `npm run lint` läuft fehlerfrei, inklusive Architekturgrenzen.
+- [x] `npm run build` läuft fehlerfrei.
+- [x] `npm run test:e2e`: `e2e/taskOrder.spec.ts` läuft grün. Die bekannten Ausfälle aus
   `docs/notes.txt` (lists.spec.ts „moves a list to another folder“, urgent.spec.ts
   „completes an urgent task…“) sind auch ohne diese Änderung rot.
 
@@ -417,6 +417,16 @@ Zurücksetzen.
   wieder her.
 
 ## Notizen zur Umsetzung
+
+- `DeviceStorage` kennt kein `removeItem`. Der Adapter nutzt daher den eigenen Typ
+  `TaskOrderStorage = DeviceStorage & Pick<Storage, 'removeItem'>`, die anderen
+  localStorage-Adapter bleiben unberührt.
+- `inCustomOrder` ist auf `Item extends object` beschränkt, sonst kann TypeScript
+  `null`/`undefined` nicht von einem Element unterscheiden.
+- Name und Herkunft stehen in der Sortierzeile in einem Wrapper `.taskSortText`
+  (Spalte), damit die Herkunft unter dem Namen steht.
+- `App.test.tsx` brauchte keine Anpassung.
+- `npm run test:e2e`: 28 grün, rot nur die zwei bekannten Ausfälle aus `docs/notes.txt`.
 
 ## Verweise
 

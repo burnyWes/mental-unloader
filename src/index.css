@@ -228,17 +228,17 @@ fieldset.field legend {
   white-space: normal;
 }
 
+.taskSortText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: start;
+}
+
 .taskSortName {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.resetOrderButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: var(--surface);
-  border-color: var(--accentLine);
 }
 
 .overdue {

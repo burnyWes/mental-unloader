@@ -4,7 +4,11 @@ import type { TaskOrderClient, TaskOrders } from './taskOrderClient'
 
 export const TASK_ORDERS_KEY = 'taskOrders'
 
-function deviceStorage(): DeviceStorage | null {
+export const URGENT_TASK_ORDER_KEY = 'urgentTaskOrder'
+
+export type TaskOrderStorage = DeviceStorage & Pick<Storage, 'removeItem'>
+
+function deviceStorage(): TaskOrderStorage | null {
   try {
     return globalThis.localStorage
   } catch {
@@ -12,15 +16,19 @@ function deviceStorage(): DeviceStorage | null {
   }
 }
 
-function storedValue(storage: DeviceStorage | null): string | null {
+function storedValue(
+  storage: TaskOrderStorage | null,
+  key: string,
+): string | null {
   try {
-    return storage?.getItem(TASK_ORDERS_KEY) ?? null
+    return storage?.getItem(key) ?? null
   } catch {
     return null
   }
 }
 
-function parsed(text: string): unknown {
+function parsed(text: string | null): unknown {
+  if (text === null) return null
   try {
     return JSON.parse(text)
   } catch {
@@ -39,23 +47,28 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function ordersIn(text: string | null): TaskOrders {
-  const value = text === null ? null : parsed(text)
+  const value = parsed(text)
   if (!isRecord(value)) return {}
   return Object.fromEntries(
     Object.entries(value).filter(([, order]) => isCustomTaskOrder(order)),
   ) as TaskOrders
 }
 
+function orderIn(text: string | null): CustomTaskOrder | null {
+  const value = parsed(text)
+  return isCustomTaskOrder(value) ? value : null
+}
+
 export function createLocalStorageTaskOrderClient(
-  storage: DeviceStorage | null = deviceStorage(),
+  storage: TaskOrderStorage | null = deviceStorage(),
 ): TaskOrderClient {
   function readOrders(): TaskOrders {
-    return ordersIn(storedValue(storage))
+    return ordersIn(storedValue(storage, TASK_ORDERS_KEY))
   }
 
-  function writeOrders(orders: TaskOrders) {
+  function write(key: string, value: unknown) {
     try {
-      storage?.setItem(TASK_ORDERS_KEY, JSON.stringify(orders))
+      storage?.setItem(key, JSON.stringify(value))
     } catch {
       return
     }
@@ -64,16 +77,30 @@ export function createLocalStorageTaskOrderClient(
   return {
     readOrders,
     writeOrder(listId, order) {
-      writeOrders({ ...readOrders(), [listId]: order })
+      write(TASK_ORDERS_KEY, { ...readOrders(), [listId]: order })
     },
     removeOrders(listIds) {
-      writeOrders(
+      write(
+        TASK_ORDERS_KEY,
         Object.fromEntries(
           Object.entries(readOrders()).filter(
             ([listId]) => !listIds.includes(listId),
           ),
         ),
       )
+    },
+    readUrgentOrder() {
+      return orderIn(storedValue(storage, URGENT_TASK_ORDER_KEY))
+    },
+    writeUrgentOrder(order) {
+      write(URGENT_TASK_ORDER_KEY, order)
+    },
+    removeUrgentOrder() {
+      try {
+        storage?.removeItem(URGENT_TASK_ORDER_KEY)
+      } catch {
+        return
+      }
     },
   }
 }

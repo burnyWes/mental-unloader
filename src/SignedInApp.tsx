@@ -142,6 +142,7 @@ export function SignedInApp({
             announce={announce}
             today={today}
             now={now}
+            taskOrderClient={taskOrderClient}
           />
         )
       case 'folders':

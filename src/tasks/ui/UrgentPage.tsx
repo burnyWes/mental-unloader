@@ -3,6 +3,7 @@ import { useHeadingFocus } from '../../shared/ui/useHeadingFocus'
 import type { CalendarDay } from '../../shared/domain/calendarDay'
 import type { UrgentTask } from '../domain/organizer'
 import type { Task, TaskId } from '../domain/task'
+import { SortIcon } from './SortIcon'
 import { TaskRow } from './TaskRow'
 import type { UrgentPageFocus } from './urgentAreaPage'
 import { useTaskRowFocus, withoutRemovedTask } from './useTaskRowFocus'
@@ -18,6 +19,7 @@ type UrgentPageProps = {
   focus: UrgentPageFocus
   onOpenTask: (task: Task) => void
   onCompleteTask: (task: Task) => void
+  onSort: () => void
 }
 
 export function UrgentPage({
@@ -27,6 +29,7 @@ export function UrgentPage({
   focus,
   onOpenTask,
   onCompleteTask,
+  onSort,
 }: UrgentPageProps) {
   const heading = useHeadingFocus()
   const rows = withoutRemovedTask(urgentTasks, focus, taskIdOf)
@@ -44,6 +47,18 @@ export function UrgentPage({
           <h1 ref={heading} tabIndex={-1}>
             Dringend
           </h1>
+          {rows.length >= 2 && (
+            <div className="pageHeaderButtons">
+              <button
+                type="button"
+                className="headerButton"
+                aria-label="Aufgaben sortieren"
+                onClick={onSort}
+              >
+                <SortIcon />
+              </button>
+            </div>
+          )}
         </div>
         {rows.length === 0 ? (
           <p>Nichts Dringendes.</p>

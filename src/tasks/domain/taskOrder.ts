@@ -56,21 +56,23 @@ export function completedTasksInOrder(tasks: readonly Task[]): readonly Task[] {
   return tasks.filter(hasCompletions).sort(byLatestCompletion)
 }
 
-function placeBehindAutomaticPredecessor(
-  automaticOrder: readonly Task[],
+export function inCustomOrder<Item extends object>(
+  automaticOrder: readonly Item[],
   customOrder: CustomTaskOrder,
-): readonly Task[] {
-  const byId = new Map(automaticOrder.map((task) => [task.id, task]))
-  const shown = [...new Set(customOrder)]
-    .map((id) => byId.get(id))
-    .filter((task) => task !== undefined)
-  const placed = new Set(shown.map((task) => task.id))
-  automaticOrder.forEach((task, index) => {
-    if (placed.has(task.id)) return
+  idOf: (item: Item) => TaskId,
+): readonly Item[] {
+  const byId = new Map(automaticOrder.map((item) => [idOf(item), item]))
+  const shown = [...new Set(customOrder)].flatMap((id) => {
+    const item = byId.get(id)
+    return item === undefined ? [] : [item]
+  })
+  const placed = new Set(shown.map(idOf))
+  automaticOrder.forEach((item, index) => {
+    if (placed.has(idOf(item))) return
     const predecessor = index === 0 ? null : automaticOrder[index - 1]
     const place = predecessor === null ? 0 : shown.indexOf(predecessor) + 1
-    shown.splice(place, 0, task)
-    placed.add(task.id)
+    shown.splice(place, 0, item)
+    placed.add(idOf(item))
   })
   return shown
 }
@@ -81,7 +83,7 @@ export function openTasksInCustomOrder(
 ): readonly Task[] {
   const automaticOrder = openTasksInOrder(tasks)
   if (customOrder === null) return automaticOrder
-  return placeBehindAutomaticPredecessor(automaticOrder, customOrder)
+  return inCustomOrder(automaticOrder, customOrder, (task) => task.id)
 }
 
 export function moveTaskInOrder(

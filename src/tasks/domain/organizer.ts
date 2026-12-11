@@ -3,7 +3,11 @@ import { folderById, type Folder, type FolderId } from './folder'
 import { listById, type List, type ListId } from './list'
 import { byName } from '../../shared/domain/name'
 import { isOpen, isRecurring, type Task } from './task'
-import { openTasksInOrder } from './taskOrder'
+import {
+  inCustomOrder,
+  openTasksInOrder,
+  type CustomTaskOrder,
+} from './taskOrder'
 import { isUrgentOn } from './urgency'
 
 export type Organizer = {
@@ -129,4 +133,12 @@ export function urgentTasksOf(
     .filter((task) => isUrgentOn(task, today))
     .map((task) => withOrigin(organizer, task))
     .filter((urgentTask) => urgentTask !== null)
+}
+
+export function urgentTasksInCustomOrder(
+  urgentTasks: readonly UrgentTask[],
+  customOrder: CustomTaskOrder | null,
+): readonly UrgentTask[] {
+  if (customOrder === null) return urgentTasks
+  return inCustomOrder(urgentTasks, customOrder, ({ task }) => task.id)
 }

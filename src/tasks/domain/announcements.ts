@@ -232,6 +232,16 @@ export function sortListHeading(name: string): string {
   return `${name} sortieren`
 }
 
+export const URGENT_SORT_HEADING = `${URGENT_AREA_NAME} sortieren`
+
+export function taskWithOriginLabel(
+  name: string,
+  folderName: string,
+  listName: string,
+): string {
+  return `${name}, ${folderName}, ${listName}`
+}
+
 export function taskPositionLabel(position: number, count: number): string {
   return `Position ${position} von ${count}`
 }

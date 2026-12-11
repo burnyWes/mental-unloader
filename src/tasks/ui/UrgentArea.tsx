@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePageSlide } from '../../shared/ui/PageSlideProvider'
+import type { TaskOrderClient } from '../api/taskOrderClient'
 import {
   taskDeletedElsewhereAnnouncement,
   taskNoLongerUrgentAnnouncement,
+  TASK_ORDER_RESET_ANNOUNCEMENT,
+  URGENT_SORT_HEADING,
 } from '../domain/announcements'
 import type { CalendarDay } from '../../shared/domain/calendarDay'
-import type { UrgentTask } from '../domain/organizer'
-import type { Task } from '../domain/task'
+import { urgentTasksInCustomOrder, type UrgentTask } from '../domain/organizer'
+import type { Task, TaskId } from '../domain/task'
+import { moveTaskInOrder, type OrderStep } from '../domain/taskOrder'
 import type { TaskFlowEntry } from './foldersAreaPage'
 import { TaskFlow, type TaskFlowLeaveReason } from './TaskFlow'
+import { TaskSortPage } from './TaskSortPage'
 import {
   focusAfterLeaving,
   resolveUrgentAreaPage,
@@ -18,6 +23,7 @@ import {
 } from './urgentAreaPage'
 import { UrgentPage } from './UrgentPage'
 import type { OrganizerState } from './useOrganizer'
+import { useUrgentTaskOrder } from './useUrgentTaskOrder'
 
 type ShownTaskPage = Extract<ShownUrgentAreaPage, { kind: 'task' }>
 
@@ -28,6 +34,7 @@ type UrgentAreaProps = {
   announce: (text: string) => void
   today: CalendarDay
   now: () => Date
+  taskOrderClient: TaskOrderClient
 }
 
 export function UrgentArea({
@@ -37,8 +44,12 @@ export function UrgentArea({
   announce,
   today,
   now,
+  taskOrderClient,
 }: UrgentAreaProps) {
-  const { slideForward } = usePageSlide()
+  const { slideBack, slideForward, playSound } = usePageSlide()
+  const { customOrder, saveOrder, removeOrder } =
+    useUrgentTaskOrder(taskOrderClient)
+  const shownUrgentTasks = urgentTasksInCustomOrder(urgentTasks, customOrder)
   const [page, setPage] = useState<UrgentAreaPage>({
     kind: 'overview',
     focus: URGENT_HEADING_FOCUS,
@@ -61,14 +72,14 @@ export function UrgentArea({
       kind: 'task',
       id: task.id,
       entry,
-      openedAt: urgentTasks.findIndex((each) => each.task.id === task.id),
+      openedAt: shownUrgentTasks.findIndex((each) => each.task.id === task.id),
     })
   }
 
   function leaveTask(shownPage: ShownTaskPage, reason: TaskFlowLeaveReason) {
     const { focus, noLongerUrgent } = focusAfterLeaving(
       shownPage.task,
-      urgentTasks,
+      shownUrgentTasks,
       shownPage.openedAt,
       reason,
     )
@@ -76,6 +87,43 @@ export function UrgentArea({
     if (noLongerUrgent)
       announce(taskNoLongerUrgentAnnouncement(shownPage.task.name))
   }
+
+  function moveTask(id: TaskId, step: OrderStep): boolean {
+    const moved = moveTaskInOrder(
+      shownUrgentTasks.map(({ task }) => task.id),
+      id,
+      step,
+    )
+    if (moved === null) return false
+    saveOrder(moved)
+    return true
+  }
+
+  function resetTaskOrder() {
+    removeOrder()
+    announce(TASK_ORDER_RESET_ANNOUNCEMENT)
+    playSound('confirm')
+  }
+
+  function showOverview() {
+    setPage({ kind: 'overview', focus: URGENT_HEADING_FOCUS })
+  }
+
+  if (shown.kind === 'sort')
+    return (
+      <TaskSortPage
+        heading={URGENT_SORT_HEADING}
+        rows={shownUrgentTasks.map(({ task, list, folder }) => ({
+          task,
+          origin: { folderName: folder.name, listName: list.name },
+        }))}
+        onMove={moveTask}
+        canReset={customOrder !== null}
+        onReset={resetTaskOrder}
+        onDone={() => slideBack(showOverview, 'confirm')}
+        onBack={() => slideBack(showOverview)}
+      />
+    )
 
   if (shown.kind === 'task')
     return (
@@ -96,13 +144,14 @@ export function UrgentArea({
   return (
     <UrgentPage
       navigation={navigation}
-      urgentTasks={urgentTasks}
+      urgentTasks={shownUrgentTasks}
       today={today}
       focus={shown.focus}
       onOpenTask={(task) => slideForward(() => openTask(task, 'overview'))}
       onCompleteTask={(task) =>
         slideForward(() => openTask(task, 'completion'))
       }
+      onSort={() => slideForward(() => setPage({ kind: 'sort' }))}
     />
   )
 }

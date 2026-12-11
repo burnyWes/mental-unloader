@@ -318,52 +318,74 @@ describe('FoldersArea resetting the custom task order', () => {
     await userEvent.click(button('Liste bearbeiten'))
   }
 
+  function resetButton() {
+    return screen.queryByRole('button', { name: 'Zurücksetzen' })
+  }
+
   it('offers no reset without a custom order', async () => {
     renderHousehold()
 
-    await editList()
+    await openSorting()
 
-    expect(
-      screen.queryByRole('button', { name: 'Reihenfolge zurücksetzen' }),
-    ).not.toBeInTheDocument()
+    expect(resetButton()).not.toBeInTheDocument()
+  })
+
+  it('offers the reset after the first step', async () => {
+    renderHousehold()
+    await openSorting()
+
+    await pressOn(spinButton('Reifen wechseln'), 'ArrowUp')
+
+    expect(resetButton()).toBeInTheDocument()
   })
 
   it('offers the reset accessibly while a custom order exists', async () => {
     const { container } = renderHousehold(undefined, KELLER_FIRST)
 
-    await editList()
+    await openSorting()
 
-    expect(button('Reihenfolge zurücksetzen')).toBeInTheDocument()
+    expect(button('Zurücksetzen')).toBeInTheDocument()
     expect(await accessibilityViolations(container)).toEqual([])
   })
 
-  it('resets the order at once and keeps the draft', async () => {
+  it('resets the order at once and stays sorting', async () => {
     const { taskOrderClient } = renderHousehold(undefined, KELLER_FIRST)
-    await editList()
-    await userEvent.type(screen.getByLabelText('Name'), ' neu')
+    await openSorting()
 
-    await userEvent.click(button('Reihenfolge zurücksetzen'))
+    await userEvent.click(button('Zurücksetzen'))
 
     expect(taskOrderClient.storedOrders()).toEqual({})
+    expect(spinButtonNames()).toEqual([
+      'Müll rausbringen',
+      'Reifen wechseln',
+      'Keller aufräumen',
+    ])
     expect(announced()).toHaveTextContent('Reihenfolge zurückgesetzt.')
     expect(soundEffects.played().at(-1)).toBe('confirm')
-    expect(
-      screen.queryByRole('button', { name: 'Reihenfolge zurücksetzen' }),
-    ).not.toBeInTheDocument()
-    expect(heading('Liste bearbeiten')).toHaveFocus()
-    expect(screen.getByLabelText('Name')).toHaveValue('Haushalt neu')
+    expect(resetButton()).not.toBeInTheDocument()
+    expect(heading('Haushalt sortieren')).toHaveFocus()
   })
 
   it('shows the automatic order again after the reset', async () => {
     renderHousehold(undefined, KELLER_FIRST)
-    await editList()
-    await userEvent.click(button('Reihenfolge zurücksetzen'))
+    await openSorting()
+    await userEvent.click(button('Zurücksetzen'))
 
-    await userEvent.click(button('Zurück'))
+    await userEvent.click(button('Fertig'))
 
     expect(shownTaskNames()).toEqual(
       startingWith('Müll rausbringen', 'Reifen wechseln', 'Keller aufräumen'),
     )
+  })
+
+  it('offers no reset when editing the list, even with a custom order', async () => {
+    renderHousehold(undefined, KELLER_FIRST)
+
+    await editList()
+
+    expect(
+      screen.queryByRole('button', { name: /zurücksetzen/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('forgets the order of a deleted list', async () => {

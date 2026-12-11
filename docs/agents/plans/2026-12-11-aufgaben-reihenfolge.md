@@ -5,7 +5,7 @@ branch: main
 story: MUL-019
 topic: "Eigene Reihenfolge der offenen Aufgaben je Liste und Gerät"
 tags: [plan, aufgaben, reihenfolge, spinbutton, voiceover, localstorage, e2e]
-status: ready
+status: done
 ---
 
 # PLAN: MUL-019 — Eigene Reihenfolge der Aufgaben
@@ -372,13 +372,13 @@ gespeichert und in der Liste angezeigt.
 
 **Manuelle Verifikation**:
 
-- [ ] iPhone mit VoiceOver: In einer Liste mit 3 Aufgaben ⇅ öffnen. Auf der zweiten
+- [x] iPhone mit VoiceOver: In einer Liste mit 3 Aufgaben ⇅ öffnen. Auf der zweiten
   Aufgabe liest VoiceOver „<Name>, Position 2 von 3, anpassbar“. Ein Wisch nach oben
   verschiebt sie auf Platz 1 und liest „Position 1 von 3“, der VoiceOver-Cursor bleibt
   auf ihr. Ein weiterer Wisch nach oben ändert nichts und spielt den Ablehnungston.
-- [ ] iPhone ohne VoiceOver: ▲/▼ verschieben die Aufgaben, die Seite scrollt dabei
+- [x] iPhone ohne VoiceOver: ▲/▼ verschieben die Aufgaben, die Seite scrollt dabei
   nicht.
-- [ ] Nach „Fertig“ und einem Neuladen der App bleibt die Reihenfolge erhalten. Auf
+- [x] Nach „Fertig“ und einem Neuladen der App bleibt die Reihenfolge erhalten. Auf
   einem zweiten Gerät ist die Liste weiterhin automatisch sortiert.
 
 ### Phase 2: Reihenfolge zurücksetzen
@@ -424,7 +424,7 @@ Listen und Ordnern wird sie aufgeräumt.
 
 **Manuelle Verifikation**:
 
-- [ ] iPhone mit VoiceOver: Nach dem Sortieren auf „Liste bearbeiten“ wechseln.
+- [x] iPhone mit VoiceOver: Nach dem Sortieren auf „Liste bearbeiten“ wechseln.
   „Reihenfolge zurücksetzen“ ist vorhanden, nach dem Doppeltippen wird
   „Reihenfolge zurückgesetzt“ angesagt und der Fokus steht auf der Überschrift. Zurück
   in der Liste ist die automatische Sortierung wieder aktiv.

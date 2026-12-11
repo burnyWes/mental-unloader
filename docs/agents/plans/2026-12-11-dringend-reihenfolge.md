@@ -5,7 +5,7 @@ branch: main
 story: MUL-020
 topic: "Eigene Reihenfolge der Seite Dringend und Zurücksetzen im Sortiermodus"
 tags: [plan, aufgaben, dringend, reihenfolge, spinbutton, voiceover, localstorage, e2e]
-status: ready
+status: done
 ---
 
 # PLAN: MUL-020 — Dringend-Seite sortieren
@@ -302,7 +302,7 @@ vorbereitet. Auf „Liste bearbeiten“ entfällt der Knopf.
 
 **Manuelle Verifikation**:
 
-- [ ] iPhone mit VoiceOver: In einer sortierten Liste ⇅ öffnen. „Zurücksetzen“ ist
+- [x] iPhone mit VoiceOver: In einer sortierten Liste ⇅ öffnen. „Zurücksetzen“ ist
   vorhanden. Nach dem Doppeltippen wird „Reihenfolge zurückgesetzt“ angesagt, der Fokus
   steht auf „<Liste> sortieren“, und die Zeilen sind automatisch sortiert. „Liste
   bearbeiten“ zeigt keinen Knopf zum Zurücksetzen mehr.
@@ -407,13 +407,13 @@ Zurücksetzen.
 
 **Manuelle Verifikation**:
 
-- [ ] iPhone mit VoiceOver: Auf „Dringend“ ⇅ öffnen. Auf der zweiten Zeile liest
+- [x] iPhone mit VoiceOver: Auf „Dringend“ ⇅ öffnen. Auf der zweiten Zeile liest
   VoiceOver „<Name>, <Ordner>, <Liste>, Position 2 von n, anpassbar“. Ein Wisch nach
   oben verschiebt die Aufgabe, VoiceOver liest „Position 1 von n“, und der Cursor bleibt
   auf ihr. Nach „Fertig“ steht sie oben, und die Badge-Zahl ist unverändert.
-- [ ] Nach einem Neuladen bleibt die Reihenfolge erhalten. Auf einem zweiten Gerät ist
+- [x] Nach einem Neuladen bleibt die Reihenfolge erhalten. Auf einem zweiten Gerät ist
   „Dringend“ weiterhin automatisch sortiert.
-- [ ] „Zurücksetzen“ im Sortiermodus „Dringend“ stellt die automatische Reihenfolge
+- [x] „Zurücksetzen“ im Sortiermodus „Dringend“ stellt die automatische Reihenfolge
   wieder her.
 
 ## Notizen zur Umsetzung

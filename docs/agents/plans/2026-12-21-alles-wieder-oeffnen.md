@@ -5,7 +5,7 @@ branch: main
 story: MUL-021
 topic: "Erledigte Listen und Aufgaben gesammelt wieder öffnen"
 tags: [plan, tasks, ListPage, FolderPage, ConfirmationPage, organizerClient]
-status: ready
+status: done
 ---
 
 # PLAN: MUL-021 — Erledigte Listen und Aufgaben gesammelt wieder öffnen
@@ -244,9 +244,9 @@ Abhängigkeiten: Phase 1 (`reopenTasks`, `ReopenAllIcon`)
 - [x] `npm run test:e2e` — neuer Test in `e2e/folders.spec.ts` grün
 
 **Manuelle Verifikation**:
-- [ ] Auf dem iPhone ist das Icon im Hell- und Dunkelmodus gut erkennbar und
+- [x] Auf dem iPhone ist das Icon im Hell- und Dunkelmodus gut erkennbar und
   unterscheidet sich von ✎ und ⇅
-- [ ] VoiceOver liest die Button-Beschriftung, die Bestätigungsseite und die Ansage
+- [x] VoiceOver liest die Button-Beschriftung, die Bestätigungsseite und die Ansage
   nach dem Öffnen korrekt vor
 
 ## Notizen zur Umsetzung

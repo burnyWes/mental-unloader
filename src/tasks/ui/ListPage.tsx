@@ -12,6 +12,7 @@ import {
   type ListPageFocus,
   type StatusFilter,
 } from './foldersAreaPage'
+import { ReopenAllIcon } from './ReopenAllIcon'
 import { SortIcon } from './SortIcon'
 import { StatusFilterButtons } from './StatusFilterButtons'
 import { TaskRow } from './TaskRow'
@@ -36,9 +37,11 @@ type ListPageProps = {
   today: CalendarDay
   filter: StatusFilter
   focus: ListPageFocus
+  canReopenAll: boolean
   onBack: () => void
   onEdit: () => void
   onSort: () => void
+  onReopenAll: () => void
   onFilter: (filter: StatusFilter) => void
   onCreateTask: () => void
   onOpenTask: (task: Task) => void
@@ -53,9 +56,11 @@ export function ListPage({
   today,
   filter,
   focus,
+  canReopenAll,
   onBack,
   onEdit,
   onSort,
+  onReopenAll,
   onFilter,
   onCreateTask,
   onOpenTask,
@@ -80,6 +85,7 @@ export function ListPage({
   )
 
   const sortable = filter === 'open' && rows.length >= SORTABLE_TASK_COUNT
+  const reopenable = filter === 'completed' && canReopenAll
 
   function emptyText(): string {
     if (counts.open + counts.completed === 0) return 'Noch keine Aufgaben.'
@@ -106,6 +112,16 @@ export function ListPage({
                 onClick={onSort}
               >
                 <SortIcon />
+              </button>
+            )}
+            {reopenable && (
+              <button
+                type="button"
+                className="headerButton"
+                aria-label="Alle Aufgaben wieder öffnen"
+                onClick={onReopenAll}
+              >
+                <ReopenAllIcon />
               </button>
             )}
             <button

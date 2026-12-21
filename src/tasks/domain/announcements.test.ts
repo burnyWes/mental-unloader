@@ -24,8 +24,14 @@ import {
   recurringCompletedLabel,
   recurringTaskCompletedAnnouncement,
   recurringTaskCompletionExplanation,
+  listsReopenedAnnouncement,
+  REOPEN_LISTS_EXPLANATION,
+  REOPEN_TASKS_EXPLANATION,
+  reopenListsHeading,
+  reopenTasksHeading,
   shortCompletionCountOf,
   sortListHeading,
+  tasksReopenedAnnouncement,
   TASK_ORDER_RESET_ANNOUNCEMENT,
   taskPositionLabel,
   taskWithOriginLabel,
@@ -418,5 +424,61 @@ describe('custom task order texts', () => {
 
   it('tells that the custom order was reset', () => {
     expect(TASK_ORDER_RESET_ANNOUNCEMENT).toBe('Reihenfolge zurückgesetzt.')
+  })
+})
+
+describe('reopening all completed tasks of a list', () => {
+  it('asks to reopen a single task', () => {
+    expect(reopenTasksHeading('Haushalt', 1)).toBe(
+      '1 Aufgabe in Haushalt wieder öffnen?',
+    )
+  })
+
+  it('asks to reopen several tasks', () => {
+    expect(reopenTasksHeading('Haushalt', 2)).toBe(
+      '2 Aufgaben in Haushalt wieder öffnen?',
+    )
+  })
+
+  it('explains where the tasks go', () => {
+    expect(REOPEN_TASKS_EXPLANATION).toBe(
+      'Sie stehen auf allen Geräten wieder unter „offen“.',
+    )
+  })
+
+  it('announces a single reopened task', () => {
+    expect(tasksReopenedAnnouncement(1)).toBe('1 Aufgabe wieder geöffnet.')
+  })
+
+  it('announces several reopened tasks', () => {
+    expect(tasksReopenedAnnouncement(2)).toBe('2 Aufgaben wieder geöffnet.')
+  })
+})
+
+describe('reopening all completed lists of a folder', () => {
+  it('asks to reopen a single list', () => {
+    expect(reopenListsHeading('Garten', 1)).toBe(
+      '1 Liste in Garten wieder öffnen?',
+    )
+  })
+
+  it('asks to reopen several lists', () => {
+    expect(reopenListsHeading('Garten', 3)).toBe(
+      '3 Listen in Garten wieder öffnen?',
+    )
+  })
+
+  it('explains where the tasks of the lists go', () => {
+    expect(REOPEN_LISTS_EXPLANATION).toBe(
+      'Ihre Aufgaben stehen auf allen Geräten wieder unter „offen“.',
+    )
+  })
+
+  it('announces a single reopened list', () => {
+    expect(listsReopenedAnnouncement(1)).toBe('1 Liste wieder geöffnet.')
+  })
+
+  it('announces several reopened lists', () => {
+    expect(listsReopenedAnnouncement(3)).toBe('3 Listen wieder geöffnet.')
   })
 })

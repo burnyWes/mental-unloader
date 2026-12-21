@@ -40,6 +40,9 @@ const FOLDERS = 'folders'
 const LISTS = 'lists'
 const TASKS = 'tasks'
 
+// https://firebase.google.com/docs/firestore/manage-data/transactions#batched-writes
+const MAX_WRITES_PER_BATCH = 500
+
 const WRITE_FAILED = 'Konnte nicht gespeichert werden.'
 const LOAD_FAILED = 'Ordner, Listen und Aufgaben konnten nicht geladen werden.'
 
@@ -183,6 +186,16 @@ function storedCompletion(
     completions: arrayUnion(at),
     ...(nextDeadline === null ? {} : { deadline: nextDeadline }),
   }
+}
+
+function inChunksOf<Item>(
+  size: number,
+  items: readonly Item[],
+): readonly (readonly Item[])[] {
+  const chunks: (readonly Item[])[] = []
+  for (let start = 0; start < items.length; start += size)
+    chunks.push(items.slice(start, start + size))
+  return chunks
 }
 
 export function createFirestoreOrganizerClient(
@@ -335,6 +348,16 @@ export function createFirestoreOrganizerClient(
 
     reopenTask(id) {
       writeInBackground(updateDoc(taskDocument(id), { completions: [] }))
+    },
+
+    reopenTasks(ids) {
+      inChunksOf(MAX_WRITES_PER_BATCH, ids).forEach((chunk) => {
+        const batch = writeBatch(firestore)
+        chunk.forEach((id) =>
+          batch.update(taskDocument(id), { completions: [] }),
+        )
+        writeInBackground(batch.commit())
+      })
     },
 
     removeTask(id) {

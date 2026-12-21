@@ -156,6 +156,44 @@ test('completes a task and reopens it', async ({ page }) => {
   await expect(exactButton(page, 'Müll rausbringen')).toBeVisible()
 })
 
+async function completeTask(page: Page, name: string) {
+  await pressButton(page, `${name} erledigen`)
+  await expect(heading(page, `${name} erledigen?`)).toBeFocused()
+  await pressButton(page, 'Erledigen')
+}
+
+test('reopens all completed tasks of a list at once', async ({ page }) => {
+  await openTaskList(page)
+  await createTask(page, 'Müll rausbringen')
+  await createTask(page, 'Fenster putzen')
+  await createTask(page, 'Keller aufräumen')
+  await completeTask(page, 'Müll rausbringen')
+  await completeTask(page, 'Fenster putzen')
+  await expect(exactButton(page, 'erledigt (2)')).toBeVisible()
+
+  await pressButton(page, 'erledigt (2)')
+  await pressButton(page, 'Alle Aufgaben wieder öffnen')
+  await expect(
+    heading(page, '2 Aufgaben in Haushalt wieder öffnen?'),
+  ).toBeFocused()
+  await pressButton(page, 'Wieder öffnen')
+
+  await expect(heading(page, 'Haushalt')).toBeFocused()
+  await expect(exactButton(page, 'offen (3)')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(exactButton(page, 'Müll rausbringen')).toBeVisible()
+  await expect(exactButton(page, 'Fenster putzen')).toBeVisible()
+
+  await settleWrites(page)
+  await page.reload()
+  await openFolders(page)
+  await openFolder(page, 'Familie')
+  await openList(page, 'Haushalt')
+  await expect(exactButton(page, 'offen (3)')).toBeVisible()
+})
+
 test('deletes a task after confirming', async ({ page }) => {
   await openTaskList(page)
   await createTask(page, 'Müll rausbringen')

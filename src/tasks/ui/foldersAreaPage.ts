@@ -2,6 +2,7 @@ import type { CalendarDay } from '../../shared/domain/calendarDay'
 import { folderById, type Folder, type FolderId } from '../domain/folder'
 import { listById, type List, type ListId } from '../domain/list'
 import {
+  completedListsOfFolder,
   folderOfList,
   isListCompleted,
   listsOfFolder,
@@ -101,6 +102,8 @@ export type FoldersAreaPage =
       entry: TaskFlowEntry
     }
   | { kind: 'sortList'; id: ListId; folderId: FolderId }
+  | { kind: 'confirmReopenList'; id: ListId; folderId: FolderId }
+  | { kind: 'confirmReopenFolder'; id: FolderId }
   | ({ kind: 'editList' } & ListDraft)
   | ({ kind: 'confirmListDeletion' } & ListDraft)
 
@@ -147,6 +150,8 @@ export type ShownFoldersAreaPage =
       entry: TaskFlowEntry
     }
   | { kind: 'sortList'; list: List; folder: Folder }
+  | { kind: 'confirmReopenList'; list: List; folder: Folder }
+  | { kind: 'confirmReopenFolder'; folder: Folder }
   | ({ kind: 'editList' } & ShownListDraft)
   | ({ kind: 'confirmListDeletion' } & ShownListDraft)
 
@@ -207,9 +212,9 @@ export function listsShownIn(
   organizer: Organizer,
   folderId: FolderId,
 ): readonly List[] {
-  const showsCompleted = filter === 'completed'
+  if (filter === 'completed') return completedListsOfFolder(organizer, folderId)
   return listsOfFolder(organizer, folderId).filter(
-    (list) => isListCompleted(organizer, list.id) === showsCompleted,
+    (list) => !isListCompleted(organizer, list.id),
   )
 }
 
@@ -339,6 +344,11 @@ export function resolveFoldersAreaPage(
         folderById(organizer.folders, page.id),
         (folder) => ({ ...page, folder }),
       )
+    case 'confirmReopenFolder':
+      return shownWithFolder(
+        folderById(organizer.folders, page.id),
+        (folder) => ({ kind: 'confirmReopenFolder', folder }),
+      )
     case 'createList':
       return shownWithFolder(
         folderById(organizer.folders, page.folderId),
@@ -373,11 +383,12 @@ export function resolveFoldersAreaPage(
     case 'task':
       return shownTask(organizer, page)
     case 'sortList':
+    case 'confirmReopenList':
       return shownWithList(
         organizer,
         page.id,
         page.folderId,
-        (list, folder) => ({ kind: 'sortList', list, folder }),
+        (list, folder) => ({ kind: page.kind, list, folder }),
       )
     case 'editList':
     case 'confirmListDeletion':

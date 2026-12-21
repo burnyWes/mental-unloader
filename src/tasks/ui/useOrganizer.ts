@@ -31,6 +31,7 @@ export type OrganizerState = Organizer & {
     nextDeadline: CalendarDay | null,
   ) => void
   reopenTask: (id: TaskId) => void
+  reopenTasks: (ids: readonly TaskId[]) => void
   removeTask: (id: TaskId) => void
 }
 
@@ -95,6 +96,11 @@ export function useOrganizer(client: OrganizerClient): OrganizerState {
     [client],
   )
 
+  const reopenTasks = useCallback(
+    (ids: readonly TaskId[]) => client.reopenTasks(ids),
+    [client],
+  )
+
   const removeTask = useCallback(
     (id: TaskId) => client.removeTask(id),
     [client],
@@ -114,6 +120,7 @@ export function useOrganizer(client: OrganizerClient): OrganizerState {
     changeTask,
     completeTask,
     reopenTask,
+    reopenTasks,
     removeTask,
   }
 }

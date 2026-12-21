@@ -10,6 +10,7 @@ import type { List, ListId } from '../domain/list'
 import type { OpenTaskSummary } from '../domain/organizer'
 import type { FolderPageFocus, StatusFilter } from './foldersAreaPage'
 import { ListButton } from './ListButton'
+import { ReopenAllIcon } from './ReopenAllIcon'
 import { StatusFilterButtons } from './StatusFilterButtons'
 
 const EMPTY_FILTER_TEXTS: Record<StatusFilter, string> = {
@@ -43,8 +44,10 @@ type FolderPageProps = {
   filter: StatusFilter
   openTaskSummary: (listId: ListId) => OpenTaskSummary
   focus: FolderPageFocus
+  canReopenAll: boolean
   onBack: () => void
   onEdit: () => void
+  onReopenAll: () => void
   onFilter: (filter: StatusFilter) => void
   onCreateList: () => void
   onOpenList: (list: List) => void
@@ -57,8 +60,10 @@ export function FolderPage({
   filter,
   openTaskSummary,
   focus,
+  canReopenAll,
   onBack,
   onEdit,
+  onReopenAll,
   onFilter,
   onCreateList,
   onOpenList,
@@ -108,6 +113,16 @@ export function FolderPage({
             {folder.name}
           </h1>
           <div className="pageHeaderButtons">
+            {filter === 'completed' && canReopenAll && (
+              <button
+                type="button"
+                className="headerButton"
+                aria-label="Alle Listen wieder öffnen"
+                onClick={onReopenAll}
+              >
+                <ReopenAllIcon />
+              </button>
+            )}
             <button
               type="button"
               className="headerButton"

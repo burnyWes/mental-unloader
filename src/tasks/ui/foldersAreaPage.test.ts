@@ -127,3 +127,60 @@ describe('resolving the sorting page', () => {
     })
   })
 })
+
+describe('resolving the page confirming to reopen all tasks of a list', () => {
+  it('shows the list with its folder', () => {
+    expect(
+      resolveFoldersAreaPage(
+        { kind: 'confirmReopenList', id: haushalt.id, folderId: familie.id },
+        organizer,
+      ),
+    ).toEqual({
+      shown: { kind: 'confirmReopenList', list: haushalt, folder: familie },
+      vanished: null,
+    })
+  })
+
+  it('shows the folder when the list vanished elsewhere', () => {
+    expect(
+      resolveFoldersAreaPage(
+        { kind: 'confirmReopenList', id: 'gone', folderId: familie.id },
+        organizer,
+      ),
+    ).toEqual({
+      shown: {
+        kind: 'folder',
+        folder: familie,
+        filter: 'open',
+        focus: { kind: 'heading' },
+      },
+      vanished: 'list',
+    })
+  })
+})
+
+describe('resolving the page confirming to reopen all lists of a folder', () => {
+  it('shows the folder', () => {
+    expect(
+      resolveFoldersAreaPage(
+        { kind: 'confirmReopenFolder', id: familie.id },
+        organizer,
+      ),
+    ).toEqual({
+      shown: { kind: 'confirmReopenFolder', folder: familie },
+      vanished: null,
+    })
+  })
+
+  it('shows the overview when the folder vanished elsewhere', () => {
+    expect(
+      resolveFoldersAreaPage(
+        { kind: 'confirmReopenFolder', id: 'gone' },
+        organizer,
+      ),
+    ).toEqual({
+      shown: { kind: 'overview', focus: { kind: 'heading' } },
+      vanished: 'folder',
+    })
+  })
+})

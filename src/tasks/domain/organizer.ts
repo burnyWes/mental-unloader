@@ -72,6 +72,31 @@ export function isListCompleted(organizer: Organizer, listId: ListId): boolean {
   return tasks.length > 0 && !tasks.some(isOpen)
 }
 
+export function reopenableTasksOfList(
+  organizer: Organizer,
+  listId: ListId,
+): readonly Task[] {
+  return tasksOfList(organizer, listId).filter((task) => !isOpen(task))
+}
+
+export function completedListsOfFolder(
+  organizer: Organizer,
+  folderId: FolderId,
+): readonly List[] {
+  return listsOfFolder(organizer, folderId).filter((list) =>
+    isListCompleted(organizer, list.id),
+  )
+}
+
+export function reopenableTasksOfFolder(
+  organizer: Organizer,
+  folderId: FolderId,
+): readonly Task[] {
+  return completedListsOfFolder(organizer, folderId).flatMap((list) =>
+    reopenableTasksOfList(organizer, list.id),
+  )
+}
+
 export function completesList(organizer: Organizer, task: Task): boolean {
   if (!isOpen(task) || isRecurring(task)) return false
   return tasksOfList(organizer, task.listId)

@@ -27,5 +27,6 @@ export interface OrganizerClient {
   ): void
   completeTask(id: TaskId, at: number, nextDeadline: CalendarDay | null): void
   reopenTask(id: TaskId): void
+  reopenTasks(ids: readonly TaskId[]): void
   removeTask(id: TaskId): void
 }

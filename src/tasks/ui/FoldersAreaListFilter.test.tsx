@@ -263,3 +263,100 @@ describe('FoldersArea announcing a completed list', () => {
     expect(announced()).not.toHaveTextContent('Liste')
   })
 })
+
+describe('FoldersArea reopening all completed lists', () => {
+  const reopenAllButtonName = 'Alle Listen wieder öffnen'
+
+  function reopenAllButton() {
+    return screen.queryByRole('button', { name: reopenAllButtonName })
+  }
+
+  async function requestReopeningAll() {
+    await openFolder('Familie')
+    await userEvent.click(filterButtonNamed('erledigt'))
+    await userEvent.click(button(reopenAllButtonName))
+  }
+
+  it('offers to reopen all only among the completed lists', async () => {
+    renderFolder()
+    await openFolder('Familie')
+
+    expect(reopenAllButton()).not.toBeInTheDocument()
+
+    await userEvent.click(filterButtonNamed('erledigt'))
+
+    expect(reopenAllButton()).toBeInTheDocument()
+  })
+
+  it('offers nothing without a completed list', async () => {
+    renderFolder([fenster])
+    await openFolder('Familie')
+
+    await userEvent.click(filterButtonNamed('erledigt'))
+
+    expect(reopenAllButton()).not.toBeInTheDocument()
+  })
+
+  it('asks before reopening, counting the completed lists', async () => {
+    renderFolder()
+
+    await requestReopeningAll()
+
+    expect(heading('2 Listen in Familie wieder öffnen?')).toHaveFocus()
+    expect(
+      screen.getByText(
+        'Ihre Aufgaben stehen auf allen Geräten wieder unter „offen“.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('returns to the completed lists without reopening when cancelled', async () => {
+    const { client } = renderFolder()
+    await requestReopeningAll()
+
+    await userEvent.click(button('Abbrechen'))
+
+    expect(filterButtonNamed('erledigt')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(listButtonNames()).toEqual(['Ausmisten', 'Umzug'])
+    expect(client.storedTasks()).toEqual([kartons, fenster, keller])
+  })
+
+  it('returns to the completed lists when going back', async () => {
+    renderFolder()
+    await requestReopeningAll()
+
+    await userEvent.click(button('Zurück'))
+
+    expect(filterButtonNamed('erledigt')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('reopens all completed lists and shows the open lists', async () => {
+    const { client } = renderFolder()
+    await requestReopeningAll()
+
+    await userEvent.click(button('Wieder öffnen'))
+
+    expect(client.storedTasks().map((each) => each.completions)).toEqual([
+      [],
+      [],
+      [],
+    ])
+    expect(filterButtonNamed('offen')).toHaveAttribute('aria-pressed', 'true')
+    expect(filterButtonNamed('erledigt')).toHaveTextContent('erledigt (0)')
+    expect(heading('Familie')).toHaveFocus()
+    expect(announced()).toHaveTextContent('2 Listen wieder geöffnet.')
+  })
+
+  it('shows the confirmation without accessibility violations', async () => {
+    const { container } = renderFolder()
+    await requestReopeningAll()
+
+    expect(await accessibilityViolations(container)).toEqual([])
+  })
+})

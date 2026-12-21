@@ -123,6 +123,12 @@ export function createInMemoryOrganizerClient({
       )
       publish()
     },
+    reopenTasks(ids) {
+      tasks = tasks.map((task) =>
+        ids.includes(task.id) ? { ...task, completions: [] } : task,
+      )
+      publish()
+    },
     removeTask(id) {
       tasks = tasks.filter((task) => task.id !== id)
       publish()

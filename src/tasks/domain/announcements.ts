@@ -247,3 +247,25 @@ export function taskPositionLabel(position: number, count: number): string {
 }
 
 export const TASK_ORDER_RESET_ANNOUNCEMENT = 'Reihenfolge zurückgesetzt.'
+
+export function reopenTasksHeading(listName: string, count: number): string {
+  return `${taskCountLabel(count)} in ${listName} wieder öffnen?`
+}
+
+export const REOPEN_TASKS_EXPLANATION =
+  'Sie stehen auf allen Geräten wieder unter „offen“.'
+
+export function tasksReopenedAnnouncement(count: number): string {
+  return `${taskCountLabel(count)} wieder geöffnet.`
+}
+
+export function reopenListsHeading(folderName: string, count: number): string {
+  return `${listCountLabel(count)} in ${folderName} wieder öffnen?`
+}
+
+export const REOPEN_LISTS_EXPLANATION =
+  'Ihre Aufgaben stehen auf allen Geräten wieder unter „offen“.'
+
+export function listsReopenedAnnouncement(count: number): string {
+  return `${listCountLabel(count)} wieder geöffnet.`
+}

@@ -162,51 +162,51 @@ Keine Änderungen. Schreibfehler laufen wie bisher über `writeInBackground` und
 Abhängigkeiten: keine
 
 **Aufgaben**:
-- [ ] `organizer.test.ts`: Fehlschlagende Tests für `reopenableTasksOfList`. Sie liefert
+- [x] `organizer.test.ts`: Fehlschlagende Tests für `reopenableTasksOfList`. Sie liefert
   nur Aufgaben der Liste mit `hasCompletions && !isRecurring` und lässt offene und
   wiederkehrende Aufgaben weg.
-- [ ] `organizer.ts`: `reopenableTasksOfList` umsetzen
+- [x] `organizer.ts`: `reopenableTasksOfList` umsetzen
   ```ts
   export function reopenableTasksOfList(organizer: Organizer, listId: ListId): readonly Task[] {
     return tasksOfList(organizer, listId).filter((task) => !isOpen(task))
   }
   ```
-- [ ] `announcements.test.ts` und `announcements.ts`: `reopenTasksHeading`
+- [x] `announcements.test.ts` und `announcements.ts`: `reopenTasksHeading`
   („1 Aufgabe in X wieder öffnen?“, „2 Aufgaben in X wieder öffnen?“),
   `REOPEN_TASKS_EXPLANATION` („Sie stehen auf allen Geräten wieder unter „offen“.“) und
   `tasksReopenedAnnouncement` („1 Aufgabe wieder geöffnet.“, „2 Aufgaben wieder geöffnet.“)
-- [ ] `organizerClient.ts`: `reopenTasks(ids)` im Port ergänzen
-- [ ] `inMemoryOrganizerClient.ts`: `completions: []` für alle IDs, ein `publish()`
-- [ ] `firestoreOrganizerClient.ts`: IDs in Pakete zu 500 aufteilen, je Paket ein
+- [x] `organizerClient.ts`: `reopenTasks(ids)` im Port ergänzen
+- [x] `inMemoryOrganizerClient.ts`: `completions: []` für alle IDs, ein `publish()`
+- [x] `firestoreOrganizerClient.ts`: IDs in Pakete zu 500 aufteilen, je Paket ein
   `writeBatch` mit `batch.update(taskDocument(id), { completions: [] })`, Commit über
   `writeInBackground`
-- [ ] Integrationstest für `reopenTasks` gegen den Firestore-Emulator, nach dem Muster
+- [x] Integrationstest für `reopenTasks` gegen den Firestore-Emulator, nach dem Muster
   der vorhandenen Adaptertests (`vitest.rules.config.ts` bzw. `firestore.rules.test.ts`).
   Er prüft, dass mehrere Aufgaben danach leere `completions` haben.
-- [ ] `useOrganizer.ts`: `reopenTasks` als `useCallback` durchreichen
-- [ ] `ReopenAllIcon.tsx` anlegen (zwei versetzte Pfeile gegen den Uhrzeigersinn)
-- [ ] `ListPage.tsx`: Props `canReopenAll` und `onReopenAll`. Button mit
+- [x] `useOrganizer.ts`: `reopenTasks` als `useCallback` durchreichen
+- [x] `ReopenAllIcon.tsx` anlegen (zwei versetzte Pfeile gegen den Uhrzeigersinn)
+- [x] `ListPage.tsx`: Props `canReopenAll` und `onReopenAll`. Button mit
   `aria-label="Alle Aufgaben wieder öffnen"` und `className="headerButton"` an der
   Stelle des Sortier-Buttons, sichtbar bei `filter === 'completed' && canReopenAll`.
-- [ ] `foldersAreaPage.ts`: `{ kind: 'confirmReopenList'; id: ListId; folderId: FolderId }`
+- [x] `foldersAreaPage.ts`: `{ kind: 'confirmReopenList'; id: ListId; folderId: FolderId }`
   samt Shown-Variante und Auflösung über `shownWithList`, Test in `foldersAreaPage.test.ts`
-- [ ] `FoldersArea.tsx`: `onReopenAll` → `slideForward` auf `confirmReopenList`.
+- [x] `FoldersArea.tsx`: `onReopenAll` → `slideForward` auf `confirmReopenList`.
   Abbrechen → `slideBack(() => showList(list, folder.id, 'completed'), sound)`.
   Bestätigen → `slideBack(() => reopenAllTasks(list), 'confirm')`, das ermittelt die IDs,
   ruft bei mindestens einer `organizer.reopenTasks`, zeigt `showList(..., 'open')` und
   sagt bei mindestens einer an.
-- [ ] `FoldersAreaTasks.test.tsx`: Button nur unter „erledigt“ mit öffenbaren Aufgaben,
+- [x] `FoldersAreaTasks.test.tsx`: Button nur unter „erledigt“ mit öffenbaren Aufgaben,
   fehlt bei nur wiederkehrenden. Abbrechen führt zurück zu „erledigt“. Bestätigen
   öffnet alle, wiederkehrende behalten ihren Verlauf, Filter „offen“, Fokus auf der
   Überschrift, Ansage.
-- [ ] `e2e/tasks.spec.ts`: zwei Aufgaben erledigen, gesammelt wieder öffnen, beide
+- [x] `e2e/tasks.spec.ts`: zwei Aufgaben erledigen, gesammelt wieder öffnen, beide
   stehen unter „offen“
 
 **Automatisierte Verifikation**:
-- [ ] `npm run test && npm run test:rules` grün
-- [ ] `npm run lint` grün
-- [ ] `npm run build` erfolgreich
-- [ ] `npm run test:e2e` — neuer Test in `e2e/tasks.spec.ts` grün (die bekannten roten
+- [x] `npm run test && npm run test:rules` grün
+- [x] `npm run lint` grün
+- [x] `npm run build` erfolgreich
+- [x] `npm run test:e2e` — neuer Test in `e2e/tasks.spec.ts` grün (die bekannten roten
   Tests aus `docs/notes.txt` bleiben außen vor)
 
 ### Phase 2: Ordner – alle erledigten Listen wieder öffnen
@@ -214,34 +214,34 @@ Abhängigkeiten: keine
 Abhängigkeiten: Phase 1 (`reopenTasks`, `ReopenAllIcon`)
 
 **Aufgaben**:
-- [ ] `organizer.test.ts` und `organizer.ts`: `completedListsOfFolder` (Listen des Ordners
+- [x] `organizer.test.ts` und `organizer.ts`: `completedListsOfFolder` (Listen des Ordners
   mit `isListCompleted`) und `reopenableTasksOfFolder` (alle Aufgaben dieser Listen)
-- [ ] `listsShownIn('completed', …)` in `foldersAreaPage.ts` auf `completedListsOfFolder`
+- [x] `listsShownIn('completed', …)` in `foldersAreaPage.ts` auf `completedListsOfFolder`
   zurückführen, wo das ohne Verhaltensänderung geht
-- [ ] `announcements.test.ts` und `announcements.ts`: `reopenListsHeading`
+- [x] `announcements.test.ts` und `announcements.ts`: `reopenListsHeading`
   („1 Liste in X wieder öffnen?“, „3 Listen in X wieder öffnen?“),
   `REOPEN_LISTS_EXPLANATION` („Ihre Aufgaben stehen auf allen Geräten wieder unter
   „offen“.“) und `listsReopenedAnnouncement` („1 Liste wieder geöffnet.“,
   „3 Listen wieder geöffnet.“)
-- [ ] `FolderPage.tsx`: Props `canReopenAll` und `onReopenAll`. Button mit
+- [x] `FolderPage.tsx`: Props `canReopenAll` und `onReopenAll`. Button mit
   `aria-label="Alle Listen wieder öffnen"` links von ✎, sichtbar bei
   `filter === 'completed' && canReopenAll`.
-- [ ] `foldersAreaPage.ts`: `{ kind: 'confirmReopenFolder'; id: FolderId }` samt
+- [x] `foldersAreaPage.ts`: `{ kind: 'confirmReopenFolder'; id: FolderId }` samt
   Auflösung über `shownWithFolder`, Test in `foldersAreaPage.test.ts`
-- [ ] `FoldersArea.tsx`: Navigation wie in Phase 1. Bestätigen ermittelt die Listen und
+- [x] `FoldersArea.tsx`: Navigation wie in Phase 1. Bestätigen ermittelt die Listen und
   Aufgaben, ruft `organizer.reopenTasks` und `showFolder(id, 'open')` und sagt die Zahl
   der Listen an.
-- [ ] `FoldersAreaListFilter.test.tsx`: Button nur unter „erledigt“ bei erledigten Listen.
+- [x] `FoldersAreaListFilter.test.tsx`: Button nur unter „erledigt“ bei erledigten Listen.
   Abbrechen führt zurück. Bestätigen bringt alle Listen nach „offen“, Fokus auf der
   Überschrift, Ansage.
-- [ ] `e2e/folders.spec.ts`: zwei Listen erledigen, gesammelt wieder öffnen, beide
+- [x] `e2e/folders.spec.ts`: zwei Listen erledigen, gesammelt wieder öffnen, beide
   stehen unter „offen“
 
 **Automatisierte Verifikation**:
-- [ ] `npm run test && npm run test:rules` grün
-- [ ] `npm run lint` grün
-- [ ] `npm run build` erfolgreich
-- [ ] `npm run test:e2e` — neuer Test in `e2e/folders.spec.ts` grün
+- [x] `npm run test && npm run test:rules` grün
+- [x] `npm run lint` grün
+- [x] `npm run build` erfolgreich
+- [x] `npm run test:e2e` — neuer Test in `e2e/folders.spec.ts` grün
 
 **Manuelle Verifikation**:
 - [ ] Auf dem iPhone ist das Icon im Hell- und Dunkelmodus gut erkennbar und
@@ -250,6 +250,13 @@ Abhängigkeiten: Phase 1 (`reopenTasks`, `ReopenAllIcon`)
   nach dem Öffnen korrekt vor
 
 ## Notizen zur Umsetzung
+
+- Der Adaptertest liegt in `src/tasks/api/firestoreOrganizerClient.emulator.test.ts`.
+  `*.emulator.test.ts` läuft nur in `npm run test:rules` (im Unit-Projekt
+  ausgeschlossen). Die Regeltests laufen dort jetzt nacheinander
+  (`fileParallelism: false`), weil beide Dateien denselben Emulator leeren.
+- Die Ordner-Bestätigung wird mit eigenem Fall aufgelöst, damit die gezeigte Seite
+  keine überzählige `id` trägt.
 
 ## Verweise
 

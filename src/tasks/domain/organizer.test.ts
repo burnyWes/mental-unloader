@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Folder } from './folder'
 import type { List } from './list'
 import {
+  completedListsOfFolder,
   completesList,
   EMPTY_ORGANIZER,
   folderOfList,
@@ -11,6 +12,8 @@ import {
   listOfTask,
   listsOfFolder,
   openTaskSummaryOfList,
+  reopenableTasksOfFolder,
+  reopenableTasksOfList,
   sortedFolders,
   taskCountOfList,
   tasksOfFolder,
@@ -439,6 +442,80 @@ describe('isListCompleted', () => {
       task('elsewhere', wocheneinkauf.id),
     ]
     expect(isListCompleted(organizerWith(tasks), haushalt.id)).toBe(true)
+  })
+})
+
+describe('reopenableTasksOfList', () => {
+  it('finds the completed tasks of the list', () => {
+    const organizer: Organizer = {
+      folders: [familie],
+      lists: [haushalt],
+      tasks: [
+        task('done-1', haushalt.id, urgent, [1]),
+        task('done-2', haushalt.id, { kind: 'someday' }, [2, 3]),
+      ],
+    }
+    expect(
+      reopenableTasksOfList(organizer, haushalt.id).map((each) => each.id),
+    ).toEqual(['done-1', 'done-2'])
+  })
+
+  it('leaves out open tasks, recurring tasks and tasks of other lists', () => {
+    const organizer: Organizer = {
+      folders: [familie],
+      lists: [haushalt, wocheneinkauf],
+      tasks: [
+        task('open', haushalt.id),
+        task('recurring', haushalt.id, weeklyOnThe15th, [1]),
+        task('elsewhere', wocheneinkauf.id, urgent, [1]),
+        task('done', haushalt.id, urgent, [1]),
+      ],
+    }
+    expect(
+      reopenableTasksOfList(organizer, haushalt.id).map((each) => each.id),
+    ).toEqual(['done'])
+  })
+
+  it('finds nothing in a list without completed tasks', () => {
+    expect(reopenableTasksOfList(organizer, wocheneinkauf.id)).toEqual([])
+  })
+})
+
+describe('reopening the completed lists of a folder', () => {
+  const organizer: Organizer = {
+    folders: [familie, garten],
+    lists: [wocheneinkauf, haushalt, geburtstage, beete],
+    tasks: [
+      task('haushalt-done', haushalt.id, urgent, [1]),
+      task('haushalt-also-done', haushalt.id, { kind: 'someday' }, [2]),
+      task('einkauf-done', wocheneinkauf.id, urgent, [3]),
+      task('einkauf-open', wocheneinkauf.id),
+      task('beete-done', beete.id, urgent, [4]),
+    ],
+  }
+
+  it('finds the completed lists of the folder, by name', () => {
+    const tasks = [
+      ...organizer.tasks,
+      task('geburtstage-done', geburtstage.id, urgent, [5]),
+    ]
+    expect(completedListsOfFolder({ ...organizer, tasks }, familie.id)).toEqual(
+      [geburtstage, haushalt],
+    )
+  })
+
+  it('leaves out open and empty lists and lists of other folders', () => {
+    expect(completedListsOfFolder(organizer, familie.id)).toEqual([haushalt])
+  })
+
+  it('finds all tasks of the completed lists of the folder', () => {
+    expect(
+      reopenableTasksOfFolder(organizer, familie.id).map((each) => each.id),
+    ).toEqual(['haushalt-done', 'haushalt-also-done'])
+  })
+
+  it('finds nothing in a folder without completed lists', () => {
+    expect(reopenableTasksOfFolder(organizer, arbeit.id)).toEqual([])
   })
 })
 

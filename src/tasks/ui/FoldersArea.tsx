@@ -16,10 +16,16 @@ import {
   listDeletionHeading,
   listMovedAnnouncement,
   listSavedAnnouncement,
+  listsReopenedAnnouncement,
+  REOPEN_LISTS_EXPLANATION,
+  REOPEN_TASKS_EXPLANATION,
+  reopenListsHeading,
+  reopenTasksHeading,
   sortListHeading,
   taskCreatedAnnouncement,
   taskDeletedElsewhereAnnouncement,
   TASK_ORDER_RESET_ANNOUNCEMENT,
+  tasksReopenedAnnouncement,
 } from '../domain/announcements'
 import type { TaskOrderClient } from '../api/taskOrderClient'
 import type { CalendarDay } from '../../shared/domain/calendarDay'
@@ -28,10 +34,13 @@ import type { Folder, FolderId } from '../domain/folder'
 import type { List, ListId } from '../domain/list'
 import { createName } from '../../shared/domain/name'
 import {
+  completedListsOfFolder,
   folderSummaryOf,
   listCountOfFolder,
   listsOfFolder,
   openTaskSummaryOfList,
+  reopenableTasksOfFolder,
+  reopenableTasksOfList,
   taskCountOfList,
   tasksOfFolder,
   tasksOfList,
@@ -370,6 +379,26 @@ export function FoldersArea({
     playSound('confirm')
   }
 
+  function reopenAllTasks(list: List, folderId: FolderId) {
+    const reopenable = idsOf(reopenableTasksOfList(organizer, list.id))
+    if (reopenable.length > 0) organizer.reopenTasks(reopenable)
+    showList(list, folderId, 'open')
+    if (reopenable.length > 0)
+      announce(tasksReopenedAnnouncement(reopenable.length))
+  }
+
+  function reopenAllLists(folder: Folder) {
+    const reopenedListCount = completedListsOfFolder(
+      organizer,
+      folder.id,
+    ).length
+    const reopenable = idsOf(reopenableTasksOfFolder(organizer, folder.id))
+    if (reopenable.length > 0) organizer.reopenTasks(reopenable)
+    showFolder(folder.id, 'open')
+    if (reopenedListCount > 0)
+      announce(listsReopenedAnnouncement(reopenedListCount))
+  }
+
   function followMovedTask(movedTo: List) {
     setPage((current) =>
       current.kind === 'task'
@@ -408,6 +437,14 @@ export function FoldersArea({
             openTaskSummaryOfList(organizer, listId, today)
           }
           focus={shown.focus}
+          canReopenAll={
+            completedListsOfFolder(organizer, shown.folder.id).length > 0
+          }
+          onReopenAll={() =>
+            slideForward(() =>
+              setPage({ kind: 'confirmReopenFolder', id: shown.folder.id }),
+            )
+          }
           onBack={() => slideBack(() => showOverview())}
           onFilter={(filter) =>
             switchFilter(shown.filter, filter, () =>
@@ -523,6 +560,18 @@ export function FoldersArea({
           today={today}
           filter={shown.filter}
           focus={shown.focus}
+          canReopenAll={
+            reopenableTasksOfList(organizer, shown.list.id).length > 0
+          }
+          onReopenAll={() =>
+            slideForward(() =>
+              setPage({
+                kind: 'confirmReopenList',
+                id: shown.list.id,
+                folderId: shown.folder.id,
+              }),
+            )
+          }
           onFilter={(filter) =>
             switchFilter(shown.filter, filter, () =>
               showList(shown.list, shown.folder.id, filter, LIST_HEADING_FOCUS),
@@ -638,6 +687,48 @@ export function FoldersArea({
           }
           onBack={() =>
             slideBack(() => showList(shown.list, shown.folder.id, 'open'))
+          }
+        />
+      )
+
+    case 'confirmReopenFolder':
+      return (
+        <ConfirmationPage
+          heading={reopenListsHeading(
+            shown.folder.name,
+            completedListsOfFolder(organizer, shown.folder.id).length,
+          )}
+          explanation={REOPEN_LISTS_EXPLANATION}
+          confirmLabel="Wieder öffnen"
+          onConfirm={() =>
+            slideBack(() => reopenAllLists(shown.folder), 'confirm')
+          }
+          onCancel={(sound) =>
+            slideBack(() => showFolder(shown.folder.id, 'completed'), sound)
+          }
+        />
+      )
+
+    case 'confirmReopenList':
+      return (
+        <ConfirmationPage
+          heading={reopenTasksHeading(
+            shown.list.name,
+            reopenableTasksOfList(organizer, shown.list.id).length,
+          )}
+          explanation={REOPEN_TASKS_EXPLANATION}
+          confirmLabel="Wieder öffnen"
+          onConfirm={() =>
+            slideBack(
+              () => reopenAllTasks(shown.list, shown.folder.id),
+              'confirm',
+            )
+          }
+          onCancel={(sound) =>
+            slideBack(
+              () => showList(shown.list, shown.folder.id, 'completed'),
+              sound,
+            )
           }
         />
       )

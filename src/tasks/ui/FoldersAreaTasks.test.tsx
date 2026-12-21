@@ -1200,6 +1200,122 @@ describe('FoldersArea completing, reopening and deleting tasks', () => {
     })
   })
 
+  describe('reopening all completed tasks', () => {
+    const blumen = task(
+      'stored-task-5',
+      'Blumen gießen',
+      haushalt,
+      {
+        kind: 'deadline',
+        deadline: '2026-10-17',
+        urgentFrom: 'oneDay',
+        repetition: { rhythm: 'weekly', anchorDay: 17 },
+      },
+      5,
+      [COMPLETED_EARLIER],
+    )
+
+    const reopenAllButtonName = 'Alle Aufgaben wieder öffnen'
+
+    async function requestReopeningAll() {
+      await openList('Familie', 'Haushalt')
+      await chooseFilter('erledigt')
+      await userEvent.click(button(reopenAllButtonName))
+    }
+
+    it('offers to reopen all only among the completed tasks', async () => {
+      renderTasks()
+      await openList('Familie', 'Haushalt')
+
+      expect(
+        screen.queryByRole('button', { name: reopenAllButtonName }),
+      ).not.toBeInTheDocument()
+
+      await chooseFilter('erledigt')
+
+      expect(button(reopenAllButtonName)).toBeInTheDocument()
+    })
+
+    it('offers nothing when only recurring tasks were completed', async () => {
+      renderTasks([muell, blumen])
+      await openList('Familie', 'Haushalt')
+
+      await chooseFilter('erledigt')
+
+      expect(
+        screen.queryByRole('button', { name: reopenAllButtonName }),
+      ).not.toBeInTheDocument()
+    })
+
+    it('asks before reopening, counting only the tasks it reopens', async () => {
+      renderTasks([muell, fenster, blumen])
+
+      await requestReopeningAll()
+
+      expect(heading('1 Aufgabe in Haushalt wieder öffnen?')).toHaveFocus()
+      expect(
+        screen.getByText('Sie stehen auf allen Geräten wieder unter „offen“.'),
+      ).toBeInTheDocument()
+      expect(button('Wieder öffnen')).toBeInTheDocument()
+    })
+
+    it('returns to the completed tasks without reopening when cancelled', async () => {
+      renderTasks()
+      await requestReopeningAll()
+
+      await userEvent.click(button('Abbrechen'))
+
+      expect(filterButton('erledigt')).toHaveAttribute('aria-pressed', 'true')
+      expect(storedTask(fenster.id)?.completions).toEqual([COMPLETED_TODAY])
+    })
+
+    it('returns to the completed tasks when going back', async () => {
+      renderTasks()
+      await requestReopeningAll()
+
+      await userEvent.click(button('Zurück'))
+
+      expect(filterButton('erledigt')).toHaveAttribute('aria-pressed', 'true')
+      expect(heading('Haushalt')).toBeInTheDocument()
+    })
+
+    it('reopens all completed tasks, keeps recurring ones and shows the open tasks', async () => {
+      renderTasks([muell, keller, bad, fenster, blumen])
+      await requestReopeningAll()
+
+      await userEvent.click(button('Wieder öffnen'))
+
+      expect(storedTask(fenster.id)?.completions).toEqual([])
+      expect(storedTask(bad.id)?.completions).toEqual([])
+      expect(storedTask(blumen.id)?.completions).toEqual([COMPLETED_EARLIER])
+      expect(filterButton('offen')).toHaveAttribute('aria-pressed', 'true')
+      expect(heading('Haushalt')).toHaveFocus()
+      expect(announced()).toHaveTextContent('2 Aufgaben wieder geöffnet.')
+    })
+
+    it('writes and announces nothing when all were reopened elsewhere meanwhile', async () => {
+      renderTasks([muell, fenster])
+      await requestReopeningAll()
+      act(() =>
+        client().arrivesFromElsewhere({
+          tasks: [muell, { ...fenster, completions: [] }],
+        }),
+      )
+
+      await userEvent.click(button('Wieder öffnen'))
+
+      expect(filterButton('offen')).toHaveAttribute('aria-pressed', 'true')
+      expect(announced()).toBeEmptyDOMElement()
+    })
+
+    it('shows the confirmation without accessibility violations', async () => {
+      const { container } = renderTasks()
+      await requestReopeningAll()
+
+      expect(await accessibilityViolations(container)).toEqual([])
+    })
+  })
+
   describe('deleting', () => {
     it('asks before deleting a task', async () => {
       renderTasks()

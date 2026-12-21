@@ -3,10 +3,14 @@ import { prepareEmulators, settleWrites } from './emulatorHousehold.ts'
 import { pressButton } from './keyboard.ts'
 import {
   createFolder,
+  createList,
+  createTask,
   exactButton,
+  folderButton,
   heading,
   openFolder,
   openFolders,
+  openList,
   signInAndOpenFolders,
 } from './organizer.ts'
 
@@ -73,4 +77,50 @@ test('deletes a folder after confirming', async ({ page }) => {
 
   await expect(heading(page, 'Ordner')).toBeFocused()
   await expect(page.getByText('Noch keine Ordner.')).toBeVisible()
+})
+
+async function completeListWithTask(
+  page: Page,
+  listName: string,
+  taskName: string,
+) {
+  await createList(page, listName)
+  await openList(page, listName)
+  await createTask(page, taskName)
+  await pressButton(page, `${taskName} erledigen`)
+  await expect(heading(page, `${taskName} erledigen?`)).toBeFocused()
+  await pressButton(page, 'Erledigen')
+  await expect(page.getByText('Keine offenen Aufgaben.')).toBeVisible()
+  await pressButton(page, 'Zurück')
+  await expect(heading(page, 'Garten')).toBeVisible()
+}
+
+test('reopens all completed lists of a folder at once', async ({ page }) => {
+  await signInAndOpenFolders(page)
+  await createFolder(page, 'Garten')
+  await openFolder(page, 'Garten')
+  await completeListWithTask(page, 'Beete', 'Rosen schneiden')
+  await completeListWithTask(page, 'Teich', 'Laub fischen')
+  await expect(exactButton(page, 'erledigt (2)')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  await pressButton(page, 'Alle Listen wieder öffnen')
+  await expect(heading(page, '2 Listen in Garten wieder öffnen?')).toBeFocused()
+  await pressButton(page, 'Wieder öffnen')
+
+  await expect(heading(page, 'Garten')).toBeFocused()
+  await expect(exactButton(page, 'offen (2)')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(folderButton(page, 'Beete')).toBeVisible()
+  await expect(folderButton(page, 'Teich')).toBeVisible()
+
+  await settleWrites(page)
+  await page.reload()
+  await openFolders(page)
+  await openFolder(page, 'Garten')
+  await expect(exactButton(page, 'offen (2)')).toBeVisible()
 })
